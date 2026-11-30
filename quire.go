@@ -53,11 +53,13 @@ type Site struct {
 	Root string
 	// Content is the site's content folder: content if it names none.
 	Content string
+	// Mounts puts other folders within the content, each at a path in it: a product's pages kept in its own repository.
+	Mounts map[string]string
 }
 
 // spec is where the site's content is and where its bake goes: the first into .quire, and another into a folder of its own beneath it.
 func (st Site) spec() model.BakeSpec {
-	spec := model.BakeSpec{Content: st.Content}
+	spec := model.BakeSpec{Content: st.Content, Mounts: st.Mounts}
 	if st.Root != "" {
 		spec.Dir = filepath.Join(model.QuireDir, "sites", st.Root)
 	}

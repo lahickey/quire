@@ -278,6 +278,11 @@ func Start(s model.BakeSpec, sets ...Tools) (*Baker, error) {
 	if err := apart(s.Content, s.Dir); err != nil {
 		return nil, err
 	}
+	for _, dir := range s.Mounts {
+		if err := apart(dir, s.Dir); err != nil {
+			return nil, err
+		}
+	}
 	if err := os.MkdirAll(s.Cache(), 0o755); err != nil {
 		return nil, err
 	}
@@ -294,6 +299,11 @@ func Start(s model.BakeSpec, sets ...Tools) (*Baker, error) {
 	}
 	if s.Content != "" {
 		b.source = os.DirFS(s.Content)
+	}
+	if len(s.Mounts) > 0 {
+		if b.source, err = mount(b.source, s.Mounts); err != nil {
+			return nil, err
+		}
 	}
 	return b, nil
 }

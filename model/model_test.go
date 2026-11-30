@@ -5,6 +5,7 @@ import (
 	"math"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/lahickey/quire/model/radix"
 )
@@ -126,5 +127,24 @@ func TestLadderIsTheMaster(t *testing.T) {
 		if slices.Max(got) != c.master {
 			t.Errorf("Ladder(%d) tops at %d, not the master", c.master, slices.Max(got))
 		}
+	}
+}
+
+func TestDefaultOrderIsPriorityThenNewestThenSlug(t *testing.T) {
+	newer := Date{Time: time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC)}
+	docs := []Document{{Slug: "b"}, {Slug: "new", Meta: Meta{Date: newer}}, {Slug: "a"}, {Slug: "up", Meta: Meta{Priority: 1}}}
+	for range 2 {
+		col, err := Collect(Spec{ID: "x"}, slices.Clone(docs), false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, d := range col.Docs() {
+			got = append(got, d.Slug)
+		}
+		if want := []string{"up", "new", "a", "b"}; !slices.Equal(got, want) {
+			t.Errorf("read as %v, sorted %v, want %v", docs, got, want)
+		}
+		slices.Reverse(docs)
 	}
 }

@@ -42,7 +42,7 @@ func main() {
 		quire.Site{
 			Identity: model.Identity{Name: "Quire", BaseURL: address, Description: "Composable parts for static and live sites in Go."},
 			Feature:  site.FeatureFunc(declare),
-			Options:  []site.Option{site.WithPalettePicker(), site.WithPalette(model.PaletteInk)},
+			Options:  []site.Option{site.WithPalettePicker(), site.WithPalette(model.PaletteEmber)},
 		},
 		example("1-site", model.Identity{Name: "Example"}, base.Content()),
 		example("2-blog", model.Identity{Name: "Pictures", Description: "A Quire site with pictures and no CSS of its own."}, base.Content()),

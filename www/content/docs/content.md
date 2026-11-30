@@ -24,6 +24,8 @@ The body starts here.
 
 The file's name is its address: `content/posts/hello.md` is served at `/posts/hello`.
 
+A document can also be a folder: `content/posts/hello/index.md` is the same document, with its pictures beside it in `hello/`, so the folder can be kept or moved whole.
+
 ## A site from the folder
 
 `base.Content()` makes a whole site from the content folder, with no Go beyond the call:
@@ -50,7 +52,7 @@ quire.Run(model.Identity{Name: "Example", BaseURL: "https://example.com"}, base.
 - A folder with no documents, as when every one is a draft, has no pages and is not in the navigation.
 - With no `index.md` the home page is the default one: the site's name, its description and its sections.
 - A folder with no markdown in it, such as one of pictures, is left alone.
-- `index.md` is never a document of a collection, here or in one a site adds itself.
+- `index.md` is never a document of a collection, here or in one a site adds itself, except as the document of a folder within it, `posts/hello/index.md`.
 
 `examples/1-site` is a site made this way.
 
@@ -74,6 +76,7 @@ The stock fields are `model.Meta`:
 - `tag`: a YAML list, `tag: [Go, NATS]`.
 - `draft`: leaves the document out unless the site runs with `--drafts`.
 - `featured`: marks the document so a page can select and badge it.
+- `priority`: a whole number that moves the document up its collection, higher first. A collection is in order of priority, then newest first, then by name, so with none set it is newest first.
 - `aliases`: other addresses that redirect here. See [Aliases](#aliases).
 - `links`: a list of `label` and `url`, shown as buttons under the title. See [A blog](./blog.md#the-posts-page).
 - `extra`: [fields of your own](#fields-of-your-own).

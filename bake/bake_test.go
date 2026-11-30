@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/lahickey/quire/bake"
@@ -82,5 +83,34 @@ func TestAMissingVariantIsEncodedAgain(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(s.Bundle(), name)); err != nil {
 		t.Error("the variant is still missing from out")
+	}
+}
+
+func TestMountsAreFoundAsIfInTheContent(t *testing.T) {
+	content, product := t.TempDir(), t.TempDir()
+	for _, f := range []string{filepath.Join(content, "products", "a.md"), filepath.Join(product, "index.md"), filepath.Join(product, "docs", "x.md")} {
+		if err := os.MkdirAll(filepath.Dir(f), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(f, []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	b, err := bake.Start(model.BakeSpec{Content: content, Dir: t.TempDir(), Mounts: map[string]string{"products/b": product, "away/c": product}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for pattern, want := range map[string]string{
+		"products/*.md":        "products/a.md",
+		"*/*/index.md":         "away/c/index.md products/b/index.md",
+		"products/b/docs/*.md": "products/b/docs/x.md",
+	} {
+		names, err := b.Names(pattern)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Join(names, " "); got != want {
+			t.Errorf("%s finds %q, want %q", pattern, got, want)
+		}
 	}
 }

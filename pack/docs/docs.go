@@ -1,4 +1,4 @@
-// Package docs is a pack: a documentation site made from content/index.md and content/docs/*.md.
+// Package docs is a pack: a documentation site made from content/index.md and content/docs/*.md, or the documents Pages names.
 // A landing page, the documents beside a sidebar, and search.
 package docs
 
@@ -7,6 +7,7 @@ import (
 	"context"
 	"embed"
 	"fmt"
+	"net/http"
 
 	"github.com/a-h/templ"
 	"github.com/lahickey/quire/feature/search"
@@ -26,6 +27,7 @@ type Section struct {
 }
 
 // Landing is the frontmatter of content/index.md. Its body is drawn below the hero.
+// With no title there is no landing page, and / leads to the first document: for docs whose project is introduced elsewhere.
 type Landing struct {
 	Kicker  string `yaml:"kicker"`
 	Title   string `yaml:"title"`
@@ -46,8 +48,11 @@ type Book struct {
 	sections map[string]string
 }
 
-// Pack's fields each replace one page; nil is the default of the same name.
+// Pack's page fields each replace one page; nil is the default of the same name.
+// Pages is where the documents are, as a pattern under the content folder: docs/*.md when empty.
+// A repo whose content folder is its docs folder gives *.md, so index.md sits beside the documents.
 type Pack struct {
+	Pages string
 	Home  func(model.Identity, Landing, string, *Book) templ.Component
 	Index func(*Book) templ.Component
 	Item  func(*Book, model.Document) templ.Component
@@ -108,6 +113,7 @@ func (p *Pack) Declare(s *site.Site) error {
 	}
 	c, err := s.Collection(model.Spec{
 		ID:          "docs",
+		Markdown:    p.Pages,
 		Title:       cmp.Or(l.Docs.Title, "Documentation"),
 		Description: l.Docs.Summary,
 		Sort:        func(a, b model.Document) int { return cmp.Compare(order[a.Slug], order[b.Slug]) },
@@ -136,7 +142,11 @@ func (p *Pack) Declare(s *site.Site) error {
 	}
 	book := &Book{c, sections}
 	s.AddCollectionPages(c, index(book), func(d model.Document) templ.Component { return item(book, d) })
-	s.AddPage(model.PageSpec{Title: s.Identity().Name, Path: "/"}, home(s.Identity(), l, body, book))
+	if l.Title != "" {
+		s.AddPage(model.PageSpec{Title: s.Identity().Name, Path: "/"}, home(s.Identity(), l, body, book))
+	} else if c.Len() > 0 {
+		s.AddRoute("GET", "/{$}", http.RedirectHandler(c.Href(c.Docs()[0]), http.StatusFound).ServeHTTP)
+	}
 	found := search.New("/search", searchui.Look())
 	found.Add(c)
 	return s.Include(found)

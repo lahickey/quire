@@ -34,6 +34,9 @@ func load(baked []model.BakedDocument) ([]model.Document, error) {
 			return nil, err
 		}
 		slug := strings.TrimSuffix(path.Base(b.Path), path.Ext(b.Path))
+		if slug == "index" {
+			slug = path.Base(path.Dir(b.Path))
+		}
 		if other, taken := bySlug[slug]; taken {
 			return nil, fmt.Errorf("%s and %s share the slug %q", other, b.Path, slug)
 		}
@@ -83,12 +86,21 @@ func (s *Site) Markdown(name string) (templ.Component, error) {
 	return templ.Raw(html), err
 }
 
+// Collection is the documents in a folder: each file in it, and each folder in it that holds an index.md, named after the folder.
 func (s *Site) Collection(spec model.Spec) (*model.Collection, error) {
 	baked, err := s.documents(cmp.Or(spec.Markdown, spec.ID+"/*.md"))
 	if err != nil {
 		return nil, err
 	}
-	docs, err := load(slices.DeleteFunc(baked, func(b model.BakedDocument) bool { return path.Base(b.Path) == "index.md" }))
+	baked = slices.DeleteFunc(baked, func(b model.BakedDocument) bool { return path.Base(b.Path) == "index.md" })
+	if spec.Markdown == "" {
+		folders, err := s.documents(spec.ID + "/*/index.md")
+		if err != nil {
+			return nil, err
+		}
+		baked = append(baked, folders...)
+	}
+	docs, err := load(baked)
 	if err != nil {
 		return nil, err
 	}

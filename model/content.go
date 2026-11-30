@@ -3,6 +3,7 @@ package model
 
 import (
 	"bytes"
+	"cmp"
 	"fmt"
 	"slices"
 	"strings"
@@ -19,6 +20,7 @@ type Meta struct {
 	Title    string   `yaml:"title"`
 	Draft    bool     `yaml:"draft"`
 	Featured bool     `yaml:"featured"`
+	Priority int      `yaml:"priority"`
 	Date     Date     `yaml:"date"`
 	Updated  Date     `yaml:"updated"`
 	Summary  string   `yaml:"summary"`
@@ -233,7 +235,9 @@ func Collect(spec Spec, docs []Document, drafts bool) (*Collection, error) {
 	docs = published(docs, drafts)
 	sort := spec.Sort
 	if sort == nil {
-		sort = func(a, b Document) int { return b.Meta.Date.Compare(a.Meta.Date.Time) }
+		sort = func(a, b Document) int {
+			return cmp.Or(cmp.Compare(b.Meta.Priority, a.Meta.Priority), b.Meta.Date.Compare(a.Meta.Date.Time), strings.Compare(a.Slug, b.Slug))
+		}
 	}
 	slices.SortStableFunc(docs, sort)
 	col := &Collection{

@@ -683,3 +683,27 @@ func TestPlace(t *testing.T) {
 		t.Error("a site was placed at a path with no leading slash")
 	}
 }
+
+func TestAFolderWithAnIndexIsADocument(t *testing.T) {
+	fsys := fstest.MapFS{
+		"writing/index.md":   &fstest.MapFile{Data: []byte("---\ntitle: Writing\n---\nx\n")},
+		"writing/a.md":       &fstest.MapFile{Data: []byte("---\ntitle: A\ndate: 2026-01-01\n---\nx\n")},
+		"writing/b/index.md": &fstest.MapFile{Data: []byte("---\ntitle: B\ndate: 2026-02-01\n---\nx\n")},
+	}
+	var slugs []string
+	_, err := served(t, fsys, model.Identity{}, func(s *Site) error {
+		c, err := s.Collection(model.Spec{ID: "writing"})
+		slugs = nil
+		for _, d := range c.Docs() {
+			slugs = append(slugs, d.Slug)
+		}
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	slices.Sort(slugs)
+	if want := []string{"a", "b"}; !slices.Equal(slugs, want) {
+		t.Fatalf("the collection holds %v, want %v", slugs, want)
+	}
+}

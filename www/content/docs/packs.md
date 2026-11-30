@@ -64,6 +64,8 @@ The cards on a landing page are a [`cards` fence](./content.md#cards) in that bo
 
 The two buttons go to the first document and to `/docs`.
 
+An `index.md` with no `title` has no landing page, and `/` leads to the first document. That suits docs whose project is introduced somewhere else, such as a product page on another site: `index.md` then holds only `docs` and `footer`.
+
 ### The sidebar
 
 A document in `content/docs` has a `title` and a `summary`, and says nothing about where it sits.
@@ -71,6 +73,8 @@ The sidebar is `docs.sections` in `index.md`: each section's `title`, and its `p
 The order written there is the order of the sidebar, the index and the pager, so moving a page is an edit to one line.
 
 A document that no section lists fails the load, and so does a name with no document. A section with no `title` has no heading.
+
+The documents can sit beside `index.md` in place of a folder of their own, as they do when a repository's `docs/` is the content folder: `&docs.Pack{Pages: "*.md"}`. Their addresses are under `/docs` either way.
 
 ### Replacing a page
 
