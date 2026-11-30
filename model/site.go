@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/a-h/templ"
+	"github.com/lahickey/quire/model/palette"
 )
 
 type Theme int
@@ -48,7 +49,7 @@ type ShareCard struct {
 	Title   string
 	Lines   []string
 	Domain  string
-	Palette Palette
+	Palette palette.Palette
 }
 
 type NavItem struct {
@@ -82,7 +83,7 @@ type Chrome struct {
 
 	Brand       string
 	Theme       Theme
-	Palettes    []Palette
+	Palettes    []palette.Palette
 	FooterText  string
 	FooterLinks []Link
 	ScriptURL   string

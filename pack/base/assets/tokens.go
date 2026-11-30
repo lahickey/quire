@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"github.com/lahickey/quire/model"
-	"github.com/lahickey/quire/model/radix"
+	"github.com/lahickey/quire/model/palette"
 )
 
 //go:embed *.css *.js
@@ -67,24 +67,24 @@ func BreakpointCSS(s model.Scale) []byte {
 
 func contrast(hue string) string {
 	if slices.Contains(bright, hue) {
-		return radix.Scales[hue].Dark[0]
+		return palette.Scales[hue].Dark[0]
 	}
 	return "#fff"
 }
 
-func paletteBlock(b *strings.Builder, sel string, p model.Palette, light bool) {
+func paletteBlock(b *strings.Builder, sel string, p palette.Palette, light bool) {
 	fmt.Fprintf(b, "%s {\n", sel)
 	for _, r := range p.Roles() {
-		steps := radix.Scales[r.Hue].Dark
+		steps := palette.Scales[r.Hue].Dark
 		if light {
-			steps = radix.Scales[r.Hue].Light
+			steps = palette.Scales[r.Hue].Light
 		}
 		for i, v := range steps {
 			if r.Range {
 				fmt.Fprintf(b, "  --qr-%s-%d: %s;\n", r.Name, i+1, v)
 			}
 		}
-		for _, s := range model.Steps {
+		for _, s := range palette.Steps {
 			if !r.Range {
 				fmt.Fprintf(b, "  --qr-%s-%s: %s;\n", r.Name, s.Name, steps[s.N-1])
 			}
@@ -97,10 +97,10 @@ func paletteBlock(b *strings.Builder, sel string, p model.Palette, light bool) {
 }
 
 // PaletteCSS is the role properties for the site's palette, and for each the picker offers.
-func PaletteCSS(site model.Palette, offered []model.Palette) []byte {
+func PaletteCSS(site palette.Palette, offered []palette.Palette) []byte {
 	var b strings.Builder
 	const light = `[data-theme="light"]`
-	named := func(p model.Palette) string { return fmt.Sprintf("[data-palette=%q]", p.ID()) }
+	named := func(p palette.Palette) string { return fmt.Sprintf("[data-palette=%q]", p.ID()) }
 	root, rootLight := ":root", light
 	if slices.Contains(offered, site) {
 		root += ", " + named(site)

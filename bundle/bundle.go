@@ -9,7 +9,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/lahickey/quire/internal/journal"
 	"github.com/lahickey/quire/model"
 )
 
@@ -20,12 +19,12 @@ type served struct {
 
 // Bundle answers what a site asks of a source by reading, and converts nothing. The zero value is an empty bundle.
 type Bundle struct {
-	records map[string]journal.Record
+	records map[string]Record
 	fsys    fs.FS
 	served  map[string]served
 }
 
-func (b *Bundle) baked(what, name string) (journal.Record, error) {
+func (b *Bundle) baked(what, name string) (Record, error) {
 	r, ok := b.records[name]
 	if !ok {
 		return r, fmt.Errorf("quire: %s %s is not baked: run the site's bake, `go run . bake`", what, name)
@@ -46,14 +45,14 @@ func (b *Bundle) file(what, name string) (string, error) {
 }
 
 func Open(fsys fs.FS) (*Bundle, error) {
-	recs, err := journal.Load(fsys)
+	recs, err := ReadJournal(fsys)
 	if err != nil {
 		return nil, err
 	}
 	b := &Bundle{records: recs, fsys: fsys, served: map[string]served{}}
 	for _, r := range recs {
 		mediaType := r.Type
-		if r.Kind == journal.KindPicture {
+		if r.Kind == KindPicture {
 			mediaType = r.Picture().Type
 		}
 		if mediaType == "" {
@@ -87,7 +86,7 @@ func (b *Bundle) Names(pattern string) ([]string, error) {
 		if err != nil {
 			return nil, fmt.Errorf("pattern %q: %w", pattern, err)
 		}
-		if ok && b.records[name].Kind == journal.KindDocument {
+		if ok && b.records[name].Kind == KindDocument {
 			out = append(out, name)
 		}
 	}
@@ -126,7 +125,7 @@ func (b *Bundle) Picture(name string) (model.Picture, error) {
 func (b *Bundle) File(name string) (string, error) { return b.file("file", name) }
 
 func (b *Bundle) Converted(converter string, body []byte, args ...string) (string, error) {
-	r, ok := b.records[journal.ConvertedName(converter, body, args)]
+	r, ok := b.records[ConvertedName(converter, body, args)]
 	file, one := r.File()
 	if !ok || !one {
 		first, _, _ := strings.Cut(string(body), "\n")

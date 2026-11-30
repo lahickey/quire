@@ -14,9 +14,10 @@ import (
 
 	"github.com/a-h/templ"
 	"github.com/lahickey/quire/bundle"
-	"github.com/lahickey/quire/internal/assets"
 	"github.com/lahickey/quire/internal/serve"
 	"github.com/lahickey/quire/model"
+	"github.com/lahickey/quire/model/fonts"
+	"github.com/lahickey/quire/model/palette"
 )
 
 const (
@@ -62,10 +63,10 @@ type settings struct {
 	chrome   model.Chrome
 	dev      bool
 	drafts   bool
-	palette  model.Palette
+	palette  palette.Palette
 	log      *slog.Logger
 	siteCard *model.ShareCard
-	icons    []assets.File
+	icons    []asset
 	fontSet  fs.FS
 	features []Feature
 }
@@ -106,14 +107,14 @@ type Site struct {
 	baked    bool
 	read     bool
 	pictures map[string]model.Picture
-	sheets   []assets.File
-	scripts  []assets.File
+	sheets   []asset
+	scripts  []asset
 	bodyEnd  []templ.Component
 	gates    map[Group]said[Gate]
 	gated    []gated
 	services []Service
 
-	fonts     model.FontSet
+	fonts     fonts.Set
 	fontFiles fs.FS
 	datastar  bool
 
@@ -244,7 +245,7 @@ func (s *Site) close() error {
 func Describe(id model.Identity, f Feature, opts ...Option) *Description {
 	d := &Description{feature: f, settings: settings{
 		chrome:  model.Chrome{Identity: id.WithDefaults(), Brand: id.Name, Scale: model.DefaultScale()},
-		palette: model.PaletteEmber,
+		palette: palette.Ember,
 		log:     slog.Default(),
 	}}
 	for _, o := range opts {
@@ -253,7 +254,7 @@ func Describe(id model.Identity, f Feature, opts ...Option) *Description {
 	if d.chrome.Palettes == nil {
 		d.palette.Check()
 	} else {
-		d.chrome.Palettes = model.PickerPalettes(d.palette, d.chrome.Palettes)
+		d.chrome.Palettes = palette.Picker(d.palette, d.chrome.Palettes)
 	}
 	return d
 }

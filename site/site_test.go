@@ -18,7 +18,6 @@ import (
 	"github.com/a-h/templ"
 	"github.com/lahickey/quire/bake"
 	"github.com/lahickey/quire/bundle"
-	"github.com/lahickey/quire/internal/journal"
 	"github.com/lahickey/quire/internal/testkit"
 	"github.com/lahickey/quire/libs/streams"
 	"github.com/lahickey/quire/model"
@@ -98,7 +97,7 @@ func placed(t *testing.T, files fs.FS, name string) model.Picture {
 	return im
 }
 
-func rungFile(r journal.Record, w int) string {
+func rungFile(r bundle.Record, w int) string {
 	if i := slices.Index(r.Picture().Widths, w); i >= 0 {
 		return r.Files[i].Name
 	}

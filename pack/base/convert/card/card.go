@@ -21,7 +21,7 @@ import (
 
 	"github.com/lahickey/quire/bake"
 	"github.com/lahickey/quire/model"
-	"github.com/lahickey/quire/model/radix"
+	"github.com/lahickey/quire/model/palette"
 )
 
 const (
@@ -103,8 +103,8 @@ func (p pen) text(s string, size float64, c color.Color, x, y int, track float64
 func draw(c model.ShareCard, plain, heavy *sfnt.Font) (image.Image, error) {
 	const margin, width = 96, model.ShareWidth - 2*96
 	ink := map[string]color.Color{}
-	n := radix.Scales[c.Palette.Neutral].Dark
-	for name, hex := range map[string]string{"bg": n[0], "text": n[11], "secondary": n[10], "muted": n[9], "accent": radix.Scales[c.Palette.Accent].Dark[10]} {
+	n := palette.Scales[c.Palette.Neutral].Dark
+	for name, hex := range map[string]string{"bg": n[0], "text": n[11], "secondary": n[10], "muted": n[9], "accent": palette.Scales[c.Palette.Accent].Dark[10]} {
 		col, err := hexColor(hex)
 		if err != nil {
 			return nil, err

@@ -17,7 +17,7 @@ import (
 	"strings"
 
 	"github.com/lahickey/quire/internal/measure"
-	"github.com/lahickey/quire/model"
+	"github.com/lahickey/quire/model/fonts"
 )
 
 const (
@@ -25,7 +25,7 @@ const (
 	mono         = "JetBrains Mono:wght@100..800"
 	webDir       = "pack/base/fonts/web"
 	cardDir      = "pack/base/convert/card/fonts"
-	datastarFile = "internal/assets/datastar.js"
+	datastarFile = "site/datastar.js"
 )
 
 const (
@@ -83,9 +83,9 @@ func fetchTo(u, ua, dest string) error {
 }
 
 // fetchFamily fetches a family's browser faces into webDir and reads its widths from a TTF of each weight, which it keeps in ttfDir if that is named.
-func fetchFamily(spec string, subsets []string, webDir, ttfDir string) (model.FontFamily, error) {
+func fetchFamily(spec string, subsets []string, webDir, ttfDir string) (fonts.Family, error) {
 	name, _, _ := strings.Cut(spec, ":")
-	f := model.FontFamily{Name: name, Widths: map[int]model.FontWidths{}}
+	f := fonts.Family{Name: name, Widths: map[int]fonts.Widths{}}
 	css, err := googleCSS(spec, modernUA)
 	if err != nil {
 		return f, err
@@ -100,7 +100,7 @@ func fetchFamily(spec string, subsets []string, webDir, ttfDir string) (model.Fo
 		if u == nil {
 			return f, fmt.Errorf("%s %s: no src", name, subset)
 		}
-		face := model.FontFace{
+		face := fonts.Face{
 			File:   slug(name) + "-" + subset + ".woff2",
 			Subset: subset,
 			Weight: p["font-weight"],
@@ -161,10 +161,10 @@ func refreshFonts() error {
 		}
 	}
 
-	var set model.FontSet
+	var set fonts.Set
 	for _, f := range []struct {
 		spec   string
-		into   *model.FontFamily
+		into   *fonts.Family
 		ttfDir string
 	}{{text, &set.Text, cardDir}, {mono, &set.Mono, ""}} {
 		fam, err := fetchFamily(f.spec, subsets, webDir, f.ttfDir)
@@ -189,7 +189,7 @@ func refreshFonts() error {
 		return err
 	}
 
-	return os.WriteFile(filepath.Join(webDir, model.FontsFile), append(b, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(webDir, fonts.File), append(b, '\n'), 0o644)
 }
 
 func refreshDatastar() error {

@@ -1,4 +1,4 @@
-package journal
+package bundle
 
 import (
 	"strings"
@@ -6,9 +6,9 @@ import (
 )
 
 func TestReadJournalRefusesDamage(t *testing.T) {
-	good := string(Write(nil)) +
+	good := string(EncodeJournal(nil)) +
 		`{"name":"a.jpg","kind":"picture","key":"k","prep":{"h":"h","w":800,"y":600},"formats":[]}` + "\n"
-	if recs, err := read(strings.NewReader(good)); err != nil || len(recs) != 1 {
+	if recs, err := readJournal(strings.NewReader(good)); err != nil || len(recs) != 1 {
 		t.Fatalf("a whole journal read %d records: %v", len(recs), err)
 	}
 	for what, body := range map[string]string{
@@ -17,7 +17,7 @@ func TestReadJournalRefusesDamage(t *testing.T) {
 		"foreign version": `{"journal":"quire-journal","version":99}` + "\n" + strings.SplitN(good, "\n", 2)[1],
 		"empty":           "",
 	} {
-		if _, err := read(strings.NewReader(body)); err == nil {
+		if _, err := readJournal(strings.NewReader(body)); err == nil {
 			t.Errorf("%s: read without an error", what)
 		}
 	}

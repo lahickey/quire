@@ -3,6 +3,7 @@ package model
 import (
 	"fmt"
 	"maps"
+	"path"
 	"slices"
 	"strconv"
 	"strings"
@@ -10,7 +11,14 @@ import (
 	"github.com/a-h/templ"
 )
 
-const BundlePath = EnginePath + "img/"
+const (
+	BundlePath = EnginePath + "img/"
+	MasterCap  = 2560
+	ShareWidth = 1200
+	ladderSame = 1.15
+)
+
+var ladder = []int{64, 128, 232, 408, 680, 1096, 1704, MasterCap}
 
 type Size int
 
@@ -46,6 +54,18 @@ func window(rungs []int, bot, top int) []int {
 	return rungs[min(lo, hi) : hi+1]
 }
 
+func snap(ladder []int, want int) int {
+	for _, w := range ladder {
+		if w >= want {
+			return w
+		}
+	}
+	if len(ladder) == 0 {
+		return want
+	}
+	return ladder[len(ladder)-1]
+}
+
 func (p Picture) rungs() []int { return slices.Sorted(maps.Keys(p.Files)) }
 
 func (p Picture) shareURL() string {
@@ -78,6 +98,24 @@ func (s Size) String() string {
 		return "bleed"
 	}
 	return "size(" + strconv.Itoa(int(s)) + ")"
+}
+
+// Ladder is the widths a master is encoded at: the standard rungs below it, and the master itself.
+func Ladder(masterW int) []int {
+	if masterW < 1 {
+		return nil
+	}
+	out := make([]int, 0, len(ladder)+1)
+	for _, w := range ladder {
+		if w >= masterW {
+			break
+		}
+		out = append(out, w)
+	}
+	if n := len(out); n > 0 && float64(masterW) < ladderSame*float64(out[n-1]) {
+		out = out[:n-1]
+	}
+	return append(out, masterW)
 }
 
 func BundleURL(file string) string { return BundlePath + file }
@@ -120,4 +158,15 @@ func (s Scale) Attrs(p Picture, size Size, priority bool) templ.Attributes {
 		a["loading"] = "lazy"
 	}
 	return a
+}
+
+// VideoType is the media type of a video by its name, and empty for anything else.
+func VideoType(name string) string {
+	switch path.Ext(name) {
+	case ".webm":
+		return "video/webm"
+	case ".mp4":
+		return "video/mp4"
+	}
+	return ""
 }

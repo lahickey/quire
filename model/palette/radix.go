@@ -1,4 +1,4 @@
-package radix
+package palette
 
 var Scales = map[string]Scale{
 	"amber": {

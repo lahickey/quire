@@ -5,8 +5,8 @@ It carries the following, each with its licence beside it.
 
 | Component | Where | Licence |
 |-|-|-|
-| Datastar 1.x | `internal/assets/datastar.js` | MIT, `LICENSE-datastar.txt` |
-| Radix Colors 3.0.0 | `internal/radix/radix.go` | MIT, `LICENSE-radix.txt` |
+| Datastar 1.x | `site/datastar.js` | MIT, `LICENSE-datastar.txt` |
+| Radix Colors 3.0.0 | `model/palette/radix.go` | MIT, `LICENSE-radix.txt` |
 | Inter | `pack/base/fonts/web`, `pack/base/convert/card/fonts` | OFL 1.1, `LICENSE-inter.txt` |
 | JetBrains Mono | `pack/base/fonts/web` | OFL 1.1, `LICENSE-jetbrains-mono.txt` |
 | Chroma's lexer rules | `libs/lexis/langs/*.xml` | MIT, `LICENSE-chroma.txt` |

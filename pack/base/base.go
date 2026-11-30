@@ -38,7 +38,7 @@ func (Pack) Name() string { return "" }
 func (Pack) Declare(s *site.Site) error {
 	s.SetWidget("mermaid", mermaid(s))
 	s.SetWidget("cards", cards)
-	s.SetWidget("palette", palette)
+	s.SetWidget("palette", swatches)
 	s.SetPicturePlacer(picture)
 	s.SetVideoPlacer(video)
 	c := s.Chrome()

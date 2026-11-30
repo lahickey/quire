@@ -14,8 +14,9 @@ import (
 	"strings"
 
 	"github.com/a-h/templ"
-	"github.com/lahickey/quire/internal/assets"
 	"github.com/lahickey/quire/model"
+	"github.com/lahickey/quire/model/fonts"
+	"github.com/lahickey/quire/model/palette"
 )
 
 const (
@@ -49,35 +50,35 @@ func namespaced(name string, fsys fs.FS, sheet string) error {
 
 func (s *Site) addSheets(layer string, at model.Width, fsys fs.FS, names []string) {
 	for _, n := range names {
-		s.sheets = append(s.sheets, assets.File{FS: fsys, Name: n, Layer: layer, At: at})
+		s.sheets = append(s.sheets, asset{fsys: fsys, name: n, layer: layer, at: at})
 	}
 }
 
 func (s *Site) addAssets() {
-	p := assets.Parts{Scale: s.chrome.Scale, Sheets: s.sheets, Scripts: s.scripts}
+	var fontSheet []byte
 	if s.fontFiles != nil {
-		p.Fonts, s.chrome.FontPreload = fontCSS(s.fonts, s.fontFiles, func(file string, body []byte) string {
+		fontSheet, s.chrome.FontPreload = fontCSS(s.fonts, s.fontFiles, func(file string, body []byte) string {
 			return s.addBytes(model.EnginePath+"fonts/"+file, "font/woff2", body)
 		})
 	}
-	if sheet := assets.Stylesheet(p); len(sheet) > 0 {
+	if sheet := stylesheet(s.chrome.Scale, fontSheet, s.sheets); len(sheet) > 0 {
 		s.chrome.StyleURLs = []string{s.addBytes(stylePath, css, placedCSS(s.chrome.Place, sheet))}
 	}
-	if script := assets.Script(p); len(script) > 0 {
-		s.chrome.ScriptURL = s.addBytes(scriptPath, javascript, script)
+	if js := script(s.scripts); len(js) > 0 {
+		s.chrome.ScriptURL = s.addBytes(scriptPath, javascript, js)
 	}
 	if s.datastar {
-		s.chrome.ModuleURLs = []string{s.addBytes(model.EnginePath+"datastar.js", javascript, assets.Datastar())}
+		s.chrome.ModuleURLs = []string{s.addBytes(model.EnginePath+"datastar.js", javascript, datastarJS)}
 	}
 }
 
 func (s *Site) addIcons() {
 	for _, i := range s.icons {
 		rel := "icon"
-		if strings.HasPrefix(path.Base(i.Name), "apple-touch-icon") {
+		if strings.HasPrefix(path.Base(i.name), "apple-touch-icon") {
 			rel = "apple-touch-icon"
 		}
-		s.chrome.Icons = append(s.chrome.Icons, model.Icon{Rel: rel, Type: mime.TypeByExtension(path.Ext(i.Name)), Href: s.AddFile("/"+i.Name, i.FS, i.Name)})
+		s.chrome.Icons = append(s.chrome.Icons, model.Icon{Rel: rel, Type: mime.TypeByExtension(path.Ext(i.name)), Href: s.AddFile("/"+i.name, i.fsys, i.name)})
 	}
 }
 
@@ -127,7 +128,7 @@ func (s *Site) Identity() model.Identity { return s.chrome.Identity }
 func (s *Site) Chrome() model.Chrome { return s.chrome }
 
 // Palette is the site's own palette.
-func (s *Site) Palette() model.Palette { return s.palette }
+func (s *Site) Palette() palette.Palette { return s.palette }
 
 // ShareCard is what the site's share card says: what WithSiteCard gave, or the site's name and description, on its palette.
 func (s *Site) ShareCard() model.ShareCard {
@@ -136,7 +137,7 @@ func (s *Site) ShareCard() model.ShareCard {
 		c = *s.siteCard
 	}
 	c.Domain = cmp.Or(c.Domain, s.chrome.Host())
-	if c.Palette == (model.Palette{}) {
+	if c.Palette == (palette.Palette{}) {
 		c.Palette = s.palette
 	}
 	c.Palette.Check()
@@ -194,7 +195,7 @@ func (s *Site) AddFooterLinks(links ...model.Link) {
 // It takes the CSS itself, since some of it is made and not read, such as what a palette becomes.
 func (s *Site) AddBaseCSS(name string, body []byte) {
 	s.own("the base stylesheet")
-	s.sheets = append(s.sheets, assets.File{Name: name, Body: body, Layer: "base"})
+	s.sheets = append(s.sheets, asset{name: name, body: body, layer: "base"})
 }
 
 // AddScripts adds JavaScript to the site's one script, each file in a scope of its own.
@@ -204,12 +205,12 @@ func (s *Site) AddScripts(fsys fs.FS, names ...string) {
 		if _, err := fs.Stat(fsys, n); err != nil {
 			s.fail("%w", err)
 		}
-		s.scripts = append(s.scripts, assets.File{FS: fsys, Name: n})
+		s.scripts = append(s.scripts, asset{fsys: fsys, name: n})
 	}
 }
 
 func (s *Site) useFonts(fsys fs.FS) {
-	set, err := model.ReadFontSet(fsys)
+	set, err := fonts.Read(fsys)
 	if err != nil {
 		s.fail("fonts: %w", err)
 		return

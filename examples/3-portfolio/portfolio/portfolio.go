@@ -9,6 +9,7 @@ import (
 
 	"github.com/a-h/templ"
 	"github.com/lahickey/quire/model"
+	"github.com/lahickey/quire/model/palette"
 	"github.com/lahickey/quire/pack/base"
 	"github.com/lahickey/quire/pack/base/ui"
 	"github.com/lahickey/quire/site"
@@ -39,7 +40,7 @@ func swatch(_, body string) (string, error) {
 }
 
 // A palette of the site's own: a name, and the Radix hue behind each role.
-var harbour = model.Palette{
+var harbour = palette.Palette{
 	Name: "Harbour", Neutral: "olive", Accent: "teal", Spot: "tomato",
 	Tone: [6]string{"sky", "pink", "indigo", "orange", "violet", "brown"},
 	OK:   "grass", Warn: "amber", Error: "red",
@@ -90,10 +91,10 @@ func Options() []site.Option {
 	return []site.Option{
 		// Dark unless the visitor or their system says otherwise.
 		site.WithTheme(model.ThemeDark),
-		site.WithPalette(model.PaletteInk),
+		site.WithPalette(palette.Ink),
 		// A control in the navigation switches between Ink, the site's own
 		// palette and two more of the built-in ones.
-		site.WithPalettePicker(harbour, model.PaletteMoss, model.PaletteDusk),
+		site.WithPalettePicker(harbour, palette.Moss, palette.Dusk),
 		site.WithIcons(static, "favicon.svg"),
 	}
 }

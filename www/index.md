@@ -34,11 +34,11 @@ A folder of markdown and this:
 
 ```go
 func main() {
-	site := model.Site{Name: "Example", BaseURL: "https://example.com"}
-	quire.Run(site, func(e *quire.Engine) error {
-		_, err := e.AddCollection(model.Basic{ID: "posts"})
-		return err
-	})
+  site := model.Site{Name: "Example", BaseURL: "https://example.com"}
+  quire.Run(site, func(e *quire.Engine) error {
+    _, err := e.AddCollection(model.Basic{ID: "posts"})
+    return err
+  })
 }
 ```
 

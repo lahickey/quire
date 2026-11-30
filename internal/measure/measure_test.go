@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/lahickey/quire/model"
+	"github.com/lahickey/quire/model/fonts"
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/sfnt"
 	"golang.org/x/image/math/fixed"
@@ -28,7 +28,7 @@ func TestWidthsAreTheFaces(t *testing.T) {
 		a, _ := f.GlyphAdvance(&buf, i, fixed.I(size), font.HintingNone)
 		want += a
 	}
-	got := model.FontFamily{Widths: map[int]model.FontWidths{400: w}}.Width(700, s, size)
+	got := fonts.Family{Widths: map[int]fonts.Widths{400: w}}.Width(700, s, size)
 	if d := got - float64(want)/64; d > 0.1 || d < -0.1 {
 		t.Errorf("%q is %.2f wide by its widths and %.2f by the face", s, got, float64(want)/64)
 	}

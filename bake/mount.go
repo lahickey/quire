@@ -83,7 +83,7 @@ func (m mounted) ReadDir(name string) ([]fs.DirEntry, error) {
 		entries = append(entries, named{fs.FileInfoToDirEntry(info), first})
 		found = true
 	}
-	if err != nil && !(found && errors.Is(err, fs.ErrNotExist)) {
+	if err != nil && (!found || !errors.Is(err, fs.ErrNotExist)) {
 		return nil, err
 	}
 	slices.SortFunc(entries, func(a, b fs.DirEntry) int { return strings.Compare(a.Name(), b.Name()) })

@@ -12,6 +12,7 @@ import (
 	"github.com/a-h/templ"
 	"github.com/lahickey/quire/examples/4-shop/basket"
 	"github.com/lahickey/quire/model"
+	"github.com/lahickey/quire/model/palette"
 	"github.com/lahickey/quire/service/sessions"
 	"github.com/lahickey/quire/service/store"
 	"github.com/lahickey/quire/site"
@@ -94,4 +95,4 @@ func Feature() site.Feature {
 }
 
 // Options are what has to be settled before the feature runs.
-func Options() []site.Option { return []site.Option{site.WithPalette(model.PaletteDusk)} }
+func Options() []site.Option { return []site.Option{site.WithPalette(palette.Dusk)} }

@@ -1,5 +1,4 @@
-// Package journal is the index a bake writes and a bundle is read from: one record for each thing baked.
-package journal
+package bundle
 
 import (
 	"bufio"
@@ -12,15 +11,15 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
-	"path"
 	"slices"
 	"strings"
 )
 
+// JournalFile is a bundle's index: one record for each thing baked.
 const (
-	Name    = "journal.jsonl"
-	magic   = "quire-journal"
-	version = 7
+	JournalFile    = "journal.jsonl"
+	journalMagic   = "quire-journal"
+	journalVersion = 7
 )
 
 // Kind is the shape of a record: a picture, a document, a file kept as it was, or the name of the converter that made it.
@@ -48,8 +47,8 @@ type Record struct {
 	Meta  jsontext.Value `json:"meta,omitzero"`
 }
 
-// Picture is a picture record's Meta: the master as it was read, the media type of its files, and the width of each.
-type Picture struct {
+// PictureMeta is a picture record's Meta: the master as it was read, the media type of its files, and the width of each.
+type PictureMeta struct {
 	Hash   string `json:"hash"`
 	W      int    `json:"width"`
 	H      int    `json:"height"`
@@ -66,7 +65,7 @@ type header struct {
 	Note    string `json:"note"`
 }
 
-func read(src io.Reader) (map[string]Record, error) {
+func readJournal(src io.Reader) (map[string]Record, error) {
 	sc := bufio.NewScanner(src)
 	sc.Buffer(make([]byte, 0, 64<<10), 4<<20)
 	if !sc.Scan() {
@@ -76,8 +75,8 @@ func read(src io.Reader) (map[string]Record, error) {
 	if err := json.Unmarshal(sc.Bytes(), &h); err != nil {
 		return nil, fmt.Errorf("quire: journal header: %w", err)
 	}
-	if h.Journal != magic || h.Version != version {
-		return nil, fmt.Errorf("quire: journal is %q v%d, want %q v%d", h.Journal, h.Version, magic, version)
+	if h.Journal != journalMagic || h.Version != journalVersion {
+		return nil, fmt.Errorf("quire: journal is %q v%d, want %q v%d", h.Journal, h.Version, journalMagic, journalVersion)
 	}
 	out := map[string]Record{}
 	for line := 2; sc.Scan(); line++ {
@@ -98,16 +97,6 @@ func Hash(b []byte) string {
 	return hex.EncodeToString(sum[:16])
 }
 
-func VideoType(name string) string {
-	switch path.Ext(name) {
-	case ".webm":
-		return "video/webm"
-	case ".mp4":
-		return "video/mp4"
-	}
-	return ""
-}
-
 func ConvertedName(converter string, body []byte, args []string) string {
 	return converter + "/" + Hash(fmt.Appendf(nil, "%s\x00%s", strings.Join(args, "\x00"), body))
 }
@@ -119,13 +108,13 @@ func (r Record) File() (string, bool) {
 	return r.Files[0].Name, true
 }
 
-func (r Record) Picture() Picture {
-	var p Picture
+func (r Record) Picture() PictureMeta {
+	var p PictureMeta
 	_ = json.Unmarshal(r.Meta, &p)
 	return p
 }
 
-func (r Record) WithPicture(p Picture) Record {
+func (r Record) WithPicture(p PictureMeta) Record {
 	meta, err := json.Marshal(p)
 	if err != nil {
 		panic("quire: journal picture: " + err.Error())
@@ -138,19 +127,19 @@ func PictureKey(version int, srcDigest string) string {
 	return Hash(fmt.Appendf(nil, "v=%d\nsrc=%s\n", version, srcDigest))
 }
 
-func Load(fsys fs.FS) (map[string]Record, error) {
-	f, err := fsys.Open(Name)
+func ReadJournal(fsys fs.FS) (map[string]Record, error) {
+	f, err := fsys.Open(JournalFile)
 	if err != nil {
 		return nil, err
 	}
 	defer func() { _ = f.Close() }()
-	return read(f)
+	return readJournal(f)
 }
 
-func Write(records []Record) []byte {
+func EncodeJournal(records []Record) []byte {
 	b, err := json.Marshal(header{
-		Journal: magic,
-		Version: version,
+		Journal: journalMagic,
+		Version: journalVersion,
 		Note:    "written by the bake — everything here is rebuildable and safe to delete",
 	})
 	if err != nil {

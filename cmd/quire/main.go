@@ -11,6 +11,7 @@ import (
 
 	"github.com/lahickey/quire/internal/measure"
 	"github.com/lahickey/quire/model"
+	"github.com/lahickey/quire/model/fonts"
 	"github.com/lahickey/quire/pack/base/convert/picture"
 )
 
@@ -52,23 +53,23 @@ func ingest(args []string) {
 	}
 }
 
-// fonts writes into dir's fonts.json how wide each family's characters are, from a TTF for each weight: text:400=inter-400.ttf.
-func fonts(args []string) {
+// fontWidths writes into dir's fonts.json how wide each family's characters are, from a TTF for each weight: text:400=inter-400.ttf.
+func fontWidths(args []string) {
 	const use = "usage: quire fonts <dir> text:400=<ttf> text:700=<ttf> mono:400=<ttf> ..."
 	if len(args) < 2 {
 		log.Fatal(use)
 	}
-	file := filepath.Join(args[0], model.FontsFile)
-	set, err := model.ReadFontSet(os.DirFS(args[0]))
+	file := filepath.Join(args[0], fonts.File)
+	set, err := fonts.Read(os.DirFS(args[0]))
 	if err != nil {
 		log.Fatal(err)
 	}
-	set.Text.Widths, set.Mono.Widths = map[int]model.FontWidths{}, map[int]model.FontWidths{}
+	set.Text.Widths, set.Mono.Widths = map[int]fonts.Widths{}, map[int]fonts.Widths{}
 	for _, arg := range args[1:] {
 		face, ttf, _ := strings.Cut(arg, "=")
 		family, weight, _ := strings.Cut(face, ":")
 		w, err := strconv.Atoi(weight)
-		fam := map[string]*model.FontFamily{"text": &set.Text, "mono": &set.Mono}[family]
+		fam := map[string]*fonts.Family{"text": &set.Text, "mono": &set.Mono}[family]
 		if err != nil || fam == nil || ttf == "" {
 			log.Fatalf("%s: not a face\n%s", arg, use)
 		}
@@ -105,7 +106,7 @@ func main() {
 	case "ingest":
 		ingest(os.Args[2:])
 	case "fonts":
-		fonts(os.Args[2:])
+		fontWidths(os.Args[2:])
 	default:
 		log.Fatalf("quire: unknown command %q\n%s", os.Args[1], usage)
 	}

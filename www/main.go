@@ -9,6 +9,7 @@ import (
 	"github.com/lahickey/quire/examples/3-portfolio/portfolio"
 	"github.com/lahickey/quire/examples/4-shop/shop"
 	"github.com/lahickey/quire/model"
+	"github.com/lahickey/quire/model/palette"
 	"github.com/lahickey/quire/pack/base"
 	"github.com/lahickey/quire/pack/docs"
 	"github.com/lahickey/quire/site"
@@ -42,7 +43,7 @@ func main() {
 		quire.Site{
 			Identity: model.Identity{Name: "Quire", BaseURL: address, Description: "Composable parts for static and live sites in Go."},
 			Feature:  site.FeatureFunc(declare),
-			Options:  []site.Option{site.WithPalettePicker(), site.WithPalette(model.PaletteEmber)},
+			Options:  []site.Option{site.WithPalettePicker(), site.WithPalette(palette.Ember)},
 		},
 		example("1-site", model.Identity{Name: "Example"}, base.Content()),
 		example("2-blog", model.Identity{Name: "Pictures", Description: "A Quire site with pictures and no CSS of its own."}, base.Content()),

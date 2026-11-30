@@ -17,8 +17,6 @@ import (
 	"sync"
 
 	"github.com/lahickey/quire/bundle"
-	"github.com/lahickey/quire/internal/cache"
-	"github.com/lahickey/quire/internal/journal"
 	"github.com/lahickey/quire/model"
 )
 
@@ -79,10 +77,10 @@ type Baker struct {
 	spec   model.BakeSpec
 	tools  Tools
 	source fs.FS
-	cache  cache.Dir
-	done   map[string]journal.Record
+	cache  cacheDir
+	done   map[string]bundle.Record
 	wanted map[string]int64
-	made   map[string]journal.Record
+	made   map[string]bundle.Record
 }
 
 func (b *Baker) report(name string, encoded, kept int) {
@@ -119,14 +117,14 @@ func (b *Baker) read(name string) ([]byte, error) {
 	return fs.ReadFile(b.source, name)
 }
 
-func (b *Baker) single(rec journal.Record, make func() (Output, error)) ([]byte, error) {
+func (b *Baker) single(rec bundle.Record, make func() (Output, error)) ([]byte, error) {
 	if made, ok := b.made[rec.Name]; ok {
 		file, _ := made.File()
-		return b.cache.Read(file)
+		return b.cache.read(file)
 	}
 	if prev := b.done[rec.Name]; prev.Key == rec.Key {
 		if file, ok := prev.File(); ok {
-			if body, err := b.cache.Read(file); err == nil {
+			if body, err := b.cache.read(file); err == nil {
 				b.made[rec.Name] = prev
 				b.report(rec.Name, 0, 1)
 				return body, nil
@@ -137,32 +135,32 @@ func (b *Baker) single(rec journal.Record, make func() (Output, error)) ([]byte,
 	if err != nil {
 		return nil, err
 	}
-	file := journal.Hash(out.Body) + "." + out.Ext
-	if err := b.cache.Write(file, out.Body); err != nil {
+	file := bundle.Hash(out.Body) + "." + out.Ext
+	if err := b.cache.write(file, out.Body); err != nil {
 		return nil, err
 	}
-	rec.Type, rec.Files = out.Type, []journal.File{{Name: file, Size: int64(len(out.Body))}}
+	rec.Type, rec.Files = out.Type, []bundle.File{{Name: file, Size: int64(len(out.Body))}}
 	b.made[rec.Name] = rec
 	b.report(rec.Name, 1, 0)
 	return out.Body, nil
 }
 
-func variants(p journal.Picture, c Codec) []journal.File {
-	var out []journal.File
+func variants(p bundle.PictureMeta, c Codec) []bundle.File {
+	var out []bundle.File
 	for _, w := range p.Widths {
-		out = append(out, journal.File{Name: journal.Hash(fmt.Appendf(nil, "%s|%d|%s", p.Hash, w, c.ID())) + "." + c.Ext()})
+		out = append(out, bundle.File{Name: bundle.Hash(fmt.Appendf(nil, "%s|%d|%s", p.Hash, w, c.ID())) + "." + c.Ext()})
 	}
 	return out
 }
 
-func (b *Baker) work(name string) (journal.Record, int, error) {
+func (b *Baker) work(name string) (bundle.Record, int, error) {
 	src, err := b.read(name)
 	if err != nil {
-		return journal.Record{}, 0, err
+		return bundle.Record{}, 0, err
 	}
 	c := b.tools.Pictures
-	hash := journal.Hash(src)
-	key := journal.PictureKey(c.Version(), hash)
+	hash := bundle.Hash(src)
+	key := bundle.PictureKey(c.Version(), hash)
 	var master Master
 	open := func() (err error) {
 		master, err = c.Open(name, src)
@@ -171,31 +169,31 @@ func (b *Baker) work(name string) (journal.Record, int, error) {
 	p := b.done[name].Picture()
 	if b.done[name].Key != key {
 		if err := open(); err != nil {
-			return journal.Record{}, 0, err
+			return bundle.Record{}, 0, err
 		}
 		m := master.Info()
-		p = journal.Picture{Hash: hash, W: m.W, H: m.H, SrcW: m.SrcW, SrcH: m.SrcH, Alpha: m.Alpha, Type: c.Type(), Widths: model.Ladder(m.W)}
+		p = bundle.PictureMeta{Hash: hash, W: m.W, H: m.H, SrcW: m.SrcW, SrcH: m.SrcH, Alpha: m.Alpha, Type: c.Type(), Widths: model.Ladder(m.W)}
 	}
 
-	rec := journal.Record{Name: name, Kind: journal.KindPicture, Key: key, Files: variants(p, c)}.WithPicture(p)
+	rec := bundle.Record{Name: name, Kind: bundle.KindPicture, Key: key, Files: variants(p, c)}.WithPicture(p)
 	made := 0
 	for i := range rec.Files {
 		v := &rec.Files[i]
-		if size, ok := b.cache.Size(v.Name); ok && size > 0 {
+		if size, ok := b.cache.size(v.Name); ok && size > 0 {
 			v.Size = size
 			continue
 		}
 		if master == nil {
 			if err := open(); err != nil {
-				return journal.Record{}, 0, err
+				return bundle.Record{}, 0, err
 			}
 		}
 		body, err := master.Rung(p.Widths[i])
 		if err != nil {
-			return journal.Record{}, 0, fmt.Errorf("quire: %s: %w", name, err)
+			return bundle.Record{}, 0, fmt.Errorf("quire: %s: %w", name, err)
 		}
-		if err := b.cache.Write(v.Name, body); err != nil {
-			return journal.Record{}, 0, err
+		if err := b.cache.write(v.Name, body); err != nil {
+			return bundle.Record{}, 0, err
 		}
 		v.Size = int64(len(body))
 		made++
@@ -203,8 +201,8 @@ func (b *Baker) work(name string) (journal.Record, int, error) {
 	return rec, made, nil
 }
 
-func (b *Baker) encode() (map[string]journal.Record, error) {
-	records := map[string]journal.Record{}
+func (b *Baker) encode() (map[string]bundle.Record, error) {
+	records := map[string]bundle.Record{}
 	var (
 		mu    sync.Mutex
 		wg    sync.WaitGroup
@@ -292,10 +290,10 @@ func Start(s model.BakeSpec, sets ...Tools) (*Baker, error) {
 	b := &Baker{
 		spec:   s,
 		tools:  tools,
-		cache:  cache.Dir(s.Cache()),
-		done:   cache.Dir(s.Cache()).Journal(),
+		cache:  cacheDir(s.Cache()),
+		done:   cacheDir(s.Cache()).records(),
 		wanted: map[string]int64{},
-		made:   map[string]journal.Record{},
+		made:   map[string]bundle.Record{},
 	}
 	if s.Content != "" {
 		b.source = os.DirFS(s.Content)
@@ -329,9 +327,9 @@ func (b *Baker) Document(name string) (model.BakedDocument, error) {
 	if err != nil {
 		return model.BakedDocument{}, err
 	}
-	key := journal.Hash(fmt.Appendf(nil, "%s\x00%d\x00%s", c.Name(), c.Version(), raw))
-	body, err := b.single(journal.Record{Name: name, Kind: journal.KindDocument, Key: key}, func() (Output, error) {
-		out, err := c.Convert(Input{Name: name, ID: journal.Hash(raw), Body: raw})
+	key := bundle.Hash(fmt.Appendf(nil, "%s\x00%d\x00%s", c.Name(), c.Version(), raw))
+	body, err := b.single(bundle.Record{Name: name, Kind: bundle.KindDocument, Key: key}, func() (Output, error) {
+		out, err := c.Convert(Input{Name: name, ID: bundle.Hash(raw), Body: raw})
 		if err != nil {
 			return out, fmt.Errorf("%s: %w", name, err)
 		}
@@ -370,9 +368,9 @@ func (b *Baker) File(name string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	rec := journal.Record{Name: name, Kind: journal.KindFile, Key: journal.Hash(src)}
+	rec := bundle.Record{Name: name, Kind: bundle.KindFile, Key: bundle.Hash(src)}
 	_, err = b.single(rec, func() (Output, error) {
-		return Output{Body: src, Ext: strings.TrimPrefix(path.Ext(name), "."), Type: journal.VideoType(name)}, nil
+		return Output{Body: src, Ext: strings.TrimPrefix(path.Ext(name), "."), Type: model.VideoType(name)}, nil
 	})
 	return b.madeFile(name, err)
 }
@@ -383,15 +381,15 @@ func (b *Baker) Converted(converter string, body []byte, args ...string) (string
 		return "", fmt.Errorf("quire: the bake has no converter %q", converter)
 	}
 	c := b.tools.Converters[i]
-	name := journal.ConvertedName(converter, body, args)
-	key := journal.Hash(fmt.Appendf(nil, "%s\x00%d", name, c.Version()))
-	_, err := b.single(journal.Record{Name: name, Kind: journal.Kind(converter), Key: key}, func() (Output, error) {
+	name := bundle.ConvertedName(converter, body, args)
+	key := bundle.Hash(fmt.Appendf(nil, "%s\x00%d", name, c.Version()))
+	_, err := b.single(bundle.Record{Name: name, Kind: bundle.Kind(converter), Key: key}, func() (Output, error) {
 		return c.Convert(Input{ID: path.Base(name), Body: body, Args: args})
 	})
 	return b.madeFile(name, err)
 }
 
-func (b *Baker) Body(file string) ([]byte, error) { return b.cache.Read(file) }
+func (b *Baker) Body(file string) ([]byte, error) { return b.cache.read(file) }
 
 // Finish encodes the pictures asked for, journals everything, and returns the bundle of what this bake was asked for.
 func (b *Baker) Finish() (*bundle.Bundle, error) {
@@ -400,13 +398,13 @@ func (b *Baker) Finish() (*bundle.Bundle, error) {
 
 	kept := maps.Clone(b.done)
 	maps.Copy(kept, records)
-	if err := b.cache.Write(journal.Name, journal.Write(slices.Collect(maps.Values(kept)))); err != nil {
+	if err := b.cache.write(bundle.JournalFile, bundle.EncodeJournal(slices.Collect(maps.Values(kept)))); err != nil {
 		return nil, errors.Join(first, err)
 	}
 	if first != nil {
 		return nil, first
 	}
-	if err := b.cache.CopyOut(b.spec.Bundle(), slices.Collect(maps.Values(records))); err != nil {
+	if err := b.cache.copyOut(b.spec.Bundle(), slices.Collect(maps.Values(records))); err != nil {
 		return nil, err
 	}
 	return bundle.Open(os.DirFS(b.spec.Bundle()))

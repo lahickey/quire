@@ -55,10 +55,13 @@ func TestLayers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	none := func(string) bool { return false }
 	may := map[string]func(string) bool{
-		q + "/model":        func(p string) bool { return p == q+"/model/radix" },
-		q + "/bundle":       func(p string) bool { return p == q+"/model" || p == q+"/internal/journal" },
-		q + "/pack/base/ui": func(p string) bool { return p == q+"/model" },
+		q + "/model":         func(p string) bool { return p == q+"/model/palette" },
+		q + "/model/palette": none,
+		q + "/model/fonts":   none,
+		q + "/bundle":        func(p string) bool { return p == q+"/model" },
+		q + "/pack/base/ui":  func(p string) bool { return p == q+"/model" || p == q+"/model/palette" },
 	}
 	for line := range strings.Lines(string(out)) {
 		f := strings.Fields(line)

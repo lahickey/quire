@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/lahickey/quire/bake"
-	"github.com/lahickey/quire/model"
+	"github.com/lahickey/quire/model/fonts"
 	"tuios.dev/sketch"
 )
 
@@ -20,7 +20,7 @@ const (
 	styleSup  = 16
 )
 
-type measurer model.FontSet
+type measurer fonts.Set
 
 type Converter struct{}
 
@@ -46,7 +46,7 @@ func (Converter) Version() int { return Version }
 func (Converter) Convert(in bake.Input) (bake.Output, error) {
 	src := string(in.Body)
 	first, _, _ := strings.Cut(src, "\n")
-	var set model.FontSet
+	var set fonts.Set
 	if len(in.Args) != 1 || json.Unmarshal([]byte(in.Args[0]), &set) != nil {
 		return bake.Output{}, fmt.Errorf("%q: asked for with no font set", first)
 	}

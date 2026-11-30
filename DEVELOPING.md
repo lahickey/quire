@@ -33,12 +33,16 @@ Generated `*_templ.go` is committed, so `go run` works without templ.
 
 `just deps` updates every dependency to its latest compatible version: Go modules and tools, the fonts, and Datastar within 1.x. Review the diff before committing.
 
+## Converter versions
+
+A converter's `Version` is in the key of everything it makes.
+`pack/base/convert/versions_test.go` runs each converter (markdown, mermaid, card, picture) over its inputs in `pack/base/convert/testdata`, and fails when what one makes has changed but its `Version` has not.
+Bump that `Version`, which rebuilds exactly what the converter made in every site's next bake, then paste the table the test prints.
+When only the inputs or a version changed, it asks for the table alone.
+
+It sees only what the inputs use, so a converter feature gets an input when it is added.
+
 ## Releasing
-
-`just release-check` names each converter (markdown, mermaid, card, picture) whose code or dependencies changed since the table in `pack/base/convert/versions_test.go` was last set.
-Bump `Version` in the package of any whose output changed, which rebuilds exactly those artifacts in every site's next bake, and paste the fingerprints it prints.
-
-`just test` runs it, so a stale fingerprint shows before the commit, not at the release.
 
 `just release vX.Y.Z` runs every check and the tests, then tags `HEAD` on master. It prints the push rather than doing it.
 It refuses when master has diverged from `origin/master`, which is what amending a pushed commit does.

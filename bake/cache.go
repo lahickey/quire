@@ -1,31 +1,32 @@
-package cache
+package bake
 
 import (
 	"fmt"
 	"os"
 	"path/filepath"
 
-	"github.com/lahickey/quire/internal/journal"
+	"github.com/lahickey/quire/bundle"
 )
 
-type Dir string
+// cacheDir is where a bake keeps everything it has made, across bakes, under the names a bundle gives them.
+type cacheDir string
 
-func (d Dir) path(name string) string { return filepath.Join(string(d), name) }
+func (d cacheDir) path(name string) string { return filepath.Join(string(d), name) }
 
-func (d Dir) link(out Dir, name string) error {
+func (d cacheDir) link(out cacheDir, name string) error {
 	if os.Link(d.path(name), out.path(name)) == nil {
 		return nil
 	}
-	body, err := d.Read(name)
+	body, err := d.read(name)
 	if err != nil {
 		return fmt.Errorf("quire: %s: %w", name, err)
 	}
-	return out.Write(name, body)
+	return out.write(name, body)
 }
 
-func (d Dir) Read(name string) ([]byte, error) { return os.ReadFile(d.path(name)) }
+func (d cacheDir) read(name string) ([]byte, error) { return os.ReadFile(d.path(name)) }
 
-func (d Dir) Write(name string, body []byte) error {
+func (d cacheDir) write(name string, body []byte) error {
 	f, err := os.CreateTemp(string(d), "."+name+".*")
 	if err != nil {
 		return err
@@ -54,7 +55,7 @@ func (d Dir) Write(name string, body []byte) error {
 	return nil
 }
 
-func (d Dir) Size(name string) (int64, bool) {
+func (d cacheDir) size(name string) (int64, bool) {
 	st, err := os.Stat(d.path(name))
 	if err != nil || st.IsDir() {
 		return 0, false
@@ -62,15 +63,15 @@ func (d Dir) Size(name string) (int64, bool) {
 	return st.Size(), true
 }
 
-func (d Dir) Journal() map[string]journal.Record {
-	recs, err := journal.Load(os.DirFS(string(d)))
+func (d cacheDir) records() map[string]bundle.Record {
+	recs, err := bundle.ReadJournal(os.DirFS(string(d)))
 	if err != nil {
-		return map[string]journal.Record{}
+		return map[string]bundle.Record{}
 	}
 	return recs
 }
 
-func (d Dir) CopyOut(dest string, records []journal.Record) error {
+func (d cacheDir) copyOut(dest string, records []bundle.Record) error {
 	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
 		return err
 	}
@@ -88,7 +89,7 @@ func (d Dir) CopyOut(dest string, records []journal.Record) error {
 	if err := os.Chmod(tmp, 0o755); err != nil {
 		return err
 	}
-	out := Dir(tmp)
+	out := cacheDir(tmp)
 	for _, r := range records {
 		for _, v := range r.Files {
 			if err := d.link(out, v.Name); err != nil {
@@ -96,7 +97,7 @@ func (d Dir) CopyOut(dest string, records []journal.Record) error {
 			}
 		}
 	}
-	if err := out.Write(journal.Name, journal.Write(records)); err != nil {
+	if err := out.write(bundle.JournalFile, bundle.EncodeJournal(records)); err != nil {
 		return err
 	}
 	if err := os.RemoveAll(dest); err != nil {

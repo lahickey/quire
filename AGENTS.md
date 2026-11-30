@@ -13,14 +13,14 @@ Rules for coding agents working on Quire.
 |-|-|
 | `*.go` at the root | The helpers: `Run` |
 | `site/`, `server/` | What a feature declares on; what serves it |
-| `model/` | Data |
+| `model/` | Data; `bake.go` is baking as the rest sees it |
 | `feature/` | Features with no look, each handed one: content, search, reload |
 | `service/` | Services Quire ships: a store, sessions |
-| `bundle/` | Opens what a bake left |
+| `bundle/` | What a bake leaves: the journal, and reading it |
 | `pack/` | What has a look, shipped together: `pack/docs` |
 | `pack/base/` | The default look: `ui`, stylesheets, fonts, widgets |
 | `libs/` | Packages for use outside Quire: `libs/lexis`, `libs/streams` |
-| `bake/` | The baker: cache, keys, journal |
+| `bake/` | The baker: cache, keys, converter contract |
 | `pack/base/convert/` | The converters: markdown, mermaid, card, picture |
 | `examples/` | Complete sites, and what `quire new` copies |
 | `www/` | The documentation site, built with `pack/docs` |
@@ -33,7 +33,7 @@ A package under `libs/` imports nothing else of Quire's.
 - **It is documented and demonstrated.** A feature a site can use gets a section on its page in `www/content/docs/`, and that section shows the feature working on the page, not only its source: the rendered callout beside the markdown for it, the picture beside the line that places it. What this site cannot draw is shown as a screenshot of an example, retaken by `www/shots.sh`.
 - A new page is listed in `docs.sections` in `www/content/index.md`, or the site will not load.
 - A feature of the default look is in an example, with a check in `examples/examples_test.go`.
-- A converter whose output changed has `Version` bumped in its package under `pack/base/convert/`; `just release-check` says which.
+- A converter whose output changed has `Version` bumped in its package under `pack/base/convert/`; `just test` says which. A new converter feature has an input in `pack/base/convert/testdata`.
 
 ## Code and docs
 

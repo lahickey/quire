@@ -22,10 +22,10 @@ Every other role has four steps, named for what each is for.
 Pick another palette with an option:
 
 ```go
-quire.Run(identity, feature, site.WithPalette(model.PaletteMoss))
+quire.Run(identity, feature, site.WithPalette(palette.Moss))
 ```
 
-The built-in palettes are Ember (the default), Brass, Moss, Tide, Ink, Dusk, Bloom, Wine and Ash; `model.Palettes` is all of them.
+The built-in palettes are Ember (the default), Brass, Moss, Tide, Ink, Dusk, Bloom, Wine and Ash; `palette.All` is all of them.
 Each is drawn here whole, by a fence such as `palette moss`.
 
 ```palette ember
@@ -72,7 +72,7 @@ The tones are in an order: round the colour wheel from the accent, then taken al
 Chart series and the parts of code take them in that order, so neighbours stay easy to tell apart.
 
 ```go
-var harbour = model.Palette{
+var harbour = palette.Palette{
   Name: "Harbour", Neutral: "olive", Accent: "teal", Spot: "tomato",
   Tone: [6]string{"sky", "pink", "indigo", "orange", "violet", "brown"},
   OK:     "grass", Warn: "amber", Error: "red",
@@ -113,7 +113,7 @@ quire.Run(identity, feature, site.WithPalettePicker())
 With no arguments it offers every built-in palette. Name the ones to offer, your own among them, to offer fewer:
 
 ```go
-site.WithPalettePicker(harbour, model.PaletteMoss, model.PaletteDusk)
+site.WithPalettePicker(harbour, palette.Moss, palette.Dusk)
 ```
 
 - The site's own palette, from `WithPalette`, is always offered and is what a new visitor sees.

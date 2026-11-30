@@ -14,6 +14,7 @@ import (
 
 	"github.com/a-h/templ"
 	"github.com/lahickey/quire/model"
+	"github.com/lahickey/quire/model/palette"
 	"github.com/lahickey/quire/pack/base/ui"
 	"github.com/lahickey/quire/site"
 	"go.yaml.in/yaml/v3"
@@ -58,10 +59,10 @@ func paletteGrid(b *strings.Builder, name string, down, across []string, propert
 	b.WriteString(`</div>`)
 }
 
-// palette draws the roles its body names: each range as a row of its twelve
+// swatches draws the roles its body names: each range as a row of its twelve
 // steps, and the rest side by side with a row for each of their steps.
-func palette(name, body string) (string, error) {
-	roles := (model.Palette{}).Roles()
+func swatches(name, body string) (string, error) {
+	roles := (palette.Palette{}).Roles()
 	var names, ranges, others, twelve, steps []string
 	for _, r := range roles {
 		names = append(names, r.Name)
@@ -88,7 +89,7 @@ func palette(name, body string) (string, error) {
 	for i := range 12 {
 		twelve = append(twelve, strconv.Itoa(i+1))
 	}
-	for _, s := range model.Steps {
+	for _, s := range palette.Steps {
 		steps = append(steps, s.Name)
 	}
 	var b strings.Builder

@@ -4,8 +4,8 @@ import (
 	"io/fs"
 	"log/slog"
 
-	"github.com/lahickey/quire/internal/assets"
 	"github.com/lahickey/quire/model"
+	"github.com/lahickey/quire/model/palette"
 )
 
 // Option is what has to be known before a feature runs. Everything else a site says, it says in its own feature.
@@ -35,14 +35,14 @@ func WithFeatures(fs ...Feature) Option {
 	return func(s *settings) { s.features = append(s.features, fs...) }
 }
 
-func WithPalette(p model.Palette) Option {
+func WithPalette(p palette.Palette) Option {
 	return func(s *settings) { s.palette = p }
 }
 
-func WithPalettePicker(ps ...model.Palette) Option {
+func WithPalettePicker(ps ...palette.Palette) Option {
 	return func(s *settings) {
 		if len(ps) == 0 {
-			ps = model.Palettes
+			ps = palette.All
 		}
 		s.chrome.Palettes = ps
 	}
@@ -61,7 +61,7 @@ func WithScale(scale model.Scale) Option {
 func WithIcons(fsys fs.FS, names ...string) Option {
 	return func(s *settings) {
 		for _, n := range names {
-			s.icons = append(s.icons, assets.File{FS: fsys, Name: n})
+			s.icons = append(s.icons, asset{fsys: fsys, name: n})
 		}
 	}
 }

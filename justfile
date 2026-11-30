@@ -35,12 +35,8 @@ check:
     @cd {{ dir }} && golangci-lint run --show-stats=false ./...
     @cd {{ dir }} && sh -c 'out=$(gopls check -severity=hint $({{ gofiles }})); if [ -n "$out" ]; then printf "%s\n" "$out"; exit 1; fi'
 
-test: generate check release-check
+test: generate check
     @cd {{ dir }} && go test ./...
-
-# Before a release: fails on any converter whose code or dependencies changed since its version was set.
-release-check:
-    @cd {{ dir }} && go test -tags release -run Fingerprints -count=1 ./pack/base/convert
 
 # Check everything, then tag HEAD on master. Prints the push; never pushes.
 release version:

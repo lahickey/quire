@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/lahickey/quire/model"
+	"github.com/lahickey/quire/model/fonts"
 )
 
 const (
@@ -22,9 +22,9 @@ func family(name, stack string) string {
 }
 
 // fontCSS is a font set's @font-face rules and the two properties sheets read, with each face served and the Latin text face preloaded.
-func fontCSS(set model.FontSet, fsys fs.FS, serve func(file string, body []byte) string) (css []byte, preload []string) {
+func fontCSS(set fonts.Set, fsys fs.FS, serve func(file string, body []byte) string) (css []byte, preload []string) {
 	var b strings.Builder
-	for _, f := range []model.FontFamily{set.Text, set.Mono} {
+	for _, f := range []fonts.Family{set.Text, set.Mono} {
 		for _, face := range f.Faces {
 			body, err := fs.ReadFile(fsys, face.File)
 			if err != nil {

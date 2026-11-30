@@ -6,21 +6,21 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/lahickey/quire/model"
+	"github.com/lahickey/quire/model/fonts"
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/sfnt"
 	"golang.org/x/image/math/fixed"
 )
 
 // Widths is the advance of every character a TTF has in the unicode ranges given, each written as a browser's unicode-range is.
-func Widths(ttf []byte, ranges ...string) (model.FontWidths, error) {
+func Widths(ttf []byte, ranges ...string) (fonts.Widths, error) {
 	f, err := sfnt.Parse(ttf)
 	if err != nil {
-		return model.FontWidths{}, err
+		return fonts.Widths{}, err
 	}
 	var buf sfnt.Buffer
 	em := f.UnitsPerEm()
-	w := model.FontWidths{Em: int(em), Of: map[rune]int{}}
+	w := fonts.Widths{Em: int(em), Of: map[rune]int{}}
 	count := map[int]int{}
 	for part := range strings.SplitSeq(strings.Join(ranges, ","), ",") {
 		lo, hi, isRange := strings.Cut(strings.TrimPrefix(strings.TrimSpace(part), "U+"), "-")

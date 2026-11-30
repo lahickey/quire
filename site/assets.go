@@ -1,8 +1,7 @@
-// Package assets assembles a site's stylesheet and script from what its features, packs and the site itself add.
-package assets
+package site
 
 import (
-	"embed"
+	_ "embed"
 	"fmt"
 	"io/fs"
 	"strings"
@@ -13,31 +12,24 @@ import (
 const layerOrder = "@layer base, feature, pack, site;\n"
 
 //go:embed datastar.js
-var files embed.FS
+var datastarJS []byte
 
-// File is one sheet or script: read from FS by Name, or Body when it was made and not read.
-type File struct {
-	FS    fs.FS
-	Name  string
-	Body  []byte
-	Layer string
-	At    model.Width
+// asset is one sheet, script or icon: read from fsys by name, or body when it was made and not read.
+type asset struct {
+	fsys  fs.FS
+	name  string
+	body  []byte
+	layer string
+	at    model.Width
 }
 
-type Parts struct {
-	Scale   model.Scale
-	Fonts   []byte
-	Sheets  []File
-	Scripts []File
-}
-
-func read(f File) []byte {
-	if f.FS == nil {
-		return f.Body
+func (a asset) read() []byte {
+	if a.fsys == nil {
+		return a.body
 	}
-	body, err := fs.ReadFile(f.FS, f.Name)
+	body, err := fs.ReadFile(a.fsys, a.name)
 	if err != nil {
-		panic("quire: " + f.Name + ": " + err.Error())
+		panic("quire: " + a.name + ": " + err.Error())
 	}
 	return body
 }
@@ -87,21 +79,21 @@ func appendJS(b *strings.Builder, name string, body []byte) {
 	b.WriteString("})();\n")
 }
 
-// Stylesheet is one sheet in four layers: the look at the bottom, then named features, packs and the site, each at its width.
-func Stylesheet(p Parts) []byte {
+// stylesheet is one sheet in four layers: the look at the bottom, then named features, packs and the site, each at its width.
+func stylesheet(scale model.Scale, fonts []byte, sheets []asset) []byte {
 	var b strings.Builder
-	if len(p.Fonts) > 0 {
-		appendCSS(&b, "base", "fonts", "", p.Fonts)
+	if len(fonts) > 0 {
+		appendCSS(&b, "base", "fonts", "", fonts)
 	}
 	for _, w := range append([]model.Width{0}, model.Widths...) {
 		q := ""
 		if w != 0 {
-			q = media(p.Scale, w)
+			q = media(scale, w)
 		}
 		for _, layer := range []string{"base", "feature", "pack", "site"} {
-			for _, f := range p.Sheets {
-				if f.At == w && f.Layer == layer {
-					appendCSS(&b, layer, f.Name, q, read(f))
+			for _, a := range sheets {
+				if a.at == w && a.layer == layer {
+					appendCSS(&b, layer, a.name, q, a.read())
 				}
 			}
 		}
@@ -109,18 +101,10 @@ func Stylesheet(p Parts) []byte {
 	return []byte(b.String())
 }
 
-func Script(p Parts) []byte {
+func script(scripts []asset) []byte {
 	var b strings.Builder
-	for _, f := range p.Scripts {
-		appendJS(&b, f.Name, read(f))
+	for _, a := range scripts {
+		appendJS(&b, a.name, a.read())
 	}
 	return []byte(b.String())
-}
-
-func Datastar() []byte {
-	body, err := files.ReadFile("datastar.js")
-	if err != nil {
-		panic("quire: datastar: " + err.Error())
-	}
-	return body
 }

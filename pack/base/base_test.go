@@ -14,7 +14,6 @@ import (
 
 	"github.com/lahickey/quire/bake"
 	"github.com/lahickey/quire/bundle"
-	"github.com/lahickey/quire/internal/journal"
 	"github.com/lahickey/quire/internal/testkit"
 	"github.com/lahickey/quire/model"
 	"github.com/lahickey/quire/pack/base/convert"
@@ -175,13 +174,13 @@ func TestMermaid(t *testing.T) {
 	if err := os.CopyFS(out, bundleOf(t, fstest.MapFS{"posts/a.md": {Data: []byte(post)}}, read)); err != nil {
 		t.Fatal(err)
 	}
-	var kept []journal.Record
+	var kept []bundle.Record
 	for name, r := range testkit.ReadJournal(t, out) {
 		if !strings.HasPrefix(name, "mermaid/") {
 			kept = append(kept, r)
 		}
 	}
-	if err := os.WriteFile(filepath.Join(out, journal.Name), journal.Write(kept), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(out, bundle.JournalFile), bundle.EncodeJournal(kept), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	lacking, err := bundle.Open(os.DirFS(out))
@@ -194,11 +193,11 @@ func TestMermaid(t *testing.T) {
 }
 
 func TestPaletteDrawsRangesAndTheRest(t *testing.T) {
-	html, err := palette("moss", "all\n")
+	html, err := swatches("moss", "all\n")
 	if err != nil || strings.Count(html, `data-palette="moss"`) != 2 || !strings.Contains(html, "var(--qr-accent-12)") || !strings.Contains(html, "var(--qr-error-text)") || strings.Contains(html, "--qr-error-1") {
 		t.Errorf("a named palette, whole: %v\n%s", err, html)
 	}
-	if _, err := palette("", "everything\n"); err == nil {
+	if _, err := swatches("", "everything\n"); err == nil {
 		t.Error("an unknown role drew")
 	}
 }

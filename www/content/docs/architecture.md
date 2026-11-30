@@ -89,7 +89,7 @@ A journal is an authority. One that will not write fails the build. It is writte
 
 The bundle is linked from the cache. Nothing edits a bundle file in place.
 
-A key holds everything its output depends on: the input, the settings, and the converter's version. Each converter states its own version, which changes by hand, so a refactor rebuilds nothing; a release check fails on any converter whose code or dependencies moved since its version was set.
+A key holds everything its output depends on: the input, the settings, and the converter's version. Each converter states its own version, which changes by hand, so a refactor rebuilds nothing; a test runs each converter over fixed inputs and fails when what it makes changes but its version does not.
 
 `site` and `server` do not import the baker, so a program that serves with them cannot convert: no codec, no markdown, no highlighter.
 `Run` bakes and serves in one program, so `quire_nobake` swaps its bake half for a stub.
@@ -122,8 +122,9 @@ flowchart TD
   bundle --> model
 ```
 
-`model` is the data, and imports nothing of Quire's but the colour scales. It holds the two structures a converter makes and a site reads: a baked document and a picture.
-`bundle` opens what a bake left, over any `fs.FS`, and is otherwise opaque. The journal and its records are private to it and the baker.
+`model` is the data, and imports nothing of Quire's but its palette. It holds the two structures a converter makes and a site reads: a baked document and a picture.
+Baking as the rest of Quire sees it is one file there, `model/bake.go`: where a bake reads and writes, and the baked document. `model/palette` is the colours and `model/fonts` the font set, and neither imports anything of Quire's.
+`bundle` is what a bake leaves: the journal's format, and reading a bundle over any `fs.FS`. A site sees only its answers; the records are for the baker, which writes them.
 `streams`, under `libs/`, is live updates over Datastar, and imports nothing of Quire's. `ui`, the default look's components, imports `model` and nothing else, and is part of the base pack.
 `site` is the table a feature declares on. It knows no feature and no server, and imports no component: the look reaches a site only through what a pack sets on it.
 `server` serves a site, and `bake` is the baker. Neither imports the other.
