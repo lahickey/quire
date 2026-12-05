@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"cmp"
-	"flag"
 	"fmt"
 	"io/fs"
 	"log"
@@ -81,51 +80,34 @@ func rename(dir, from, to string) error {
 	})
 }
 
-func newSite(args []string) {
-	fl := flag.NewFlagSet("new", flag.ExitOnError)
-	name := fl.String("from", "site", "the example to start from, with or without its number: "+strings.Join(starters(), ", "))
-	module := fl.String("module", "", "the site's module path (default: the directory's name)")
-	replace := fl.String("replace", "", "build against the Quire checkout in this directory")
-	noJust := fl.Bool("no-just", false, "write no justfile")
-	fl.Usage = func() {
-		_, _ = fmt.Fprintln(fl.Output(), "usage: quire new [flags] <dir>")
-		fl.PrintDefaults()
-	}
-	_ = fl.Parse(args)
-	if fl.NArg() != 1 {
-		fl.Usage()
-		os.Exit(2)
-	}
-	dir, err := filepath.Abs(fl.Arg(0))
+func (c *newCmd) Run() error {
+	dir, err := filepath.Abs(c.Dir)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
-	from := starter(*name)
+	from := starter(c.From)
 	if entries, _ := os.ReadDir(dir); len(entries) > 0 {
 		log.Fatalf("quire: %s is not empty", dir)
 	}
 
 	copyInto(dir, from)
 	copyInto(dir, scaffold)
-	if *noJust {
+	if c.NoJust {
 		_ = os.Remove(filepath.Join(dir, "justfile"))
 	}
-	mod := cmp.Or(*module, filepath.Base(dir))
+	mod := cmp.Or(c.Module, filepath.Base(dir))
 	if err := rename(dir, quirePath+"/examples/"+from, mod); err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	goTool(dir, "mod", "init", mod)
-	if *replace != "" {
-		checkout, err := filepath.Abs(*replace)
-		if err != nil {
-			log.Fatal(err)
-		}
-		goTool(dir, "mod", "edit", "-require", quirePath+"@v0.0.0", "-replace", quirePath+"="+checkout)
+	if c.Replace != "" {
+		goTool(dir, "mod", "edit", "-require", quirePath+"@v0.0.0", "-replace", quirePath+"="+c.Replace)
 	} else {
 		goTool(dir, "get", quirePath+"@"+moduleVersion())
 	}
 	goTool(dir, "mod", "edit", "-tool", "github.com/a-h/templ/cmd/templ")
 	goTool(dir, "mod", "tidy")
-	fmt.Printf("%s is a copy of %s. In it, `go run .` serves the site on :8090.\n", fl.Arg(0), from)
+	fmt.Printf("%s is a copy of %s. In it, `go run .` serves the site on :8090.\n", c.Dir, from)
+	return nil
 }

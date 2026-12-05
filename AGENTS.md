@@ -19,7 +19,7 @@ Rules for coding agents working on Quire.
 | `bundle/` | What a bake leaves: the journal, and reading it |
 | `pack/` | What has a look, shipped together: `pack/docs` |
 | `pack/base/` | The default look: `ui`, stylesheets, fonts, widgets |
-| `libs/` | Packages for use outside Quire: `libs/lexis`, `libs/streams` |
+| `libs/` | Packages for use outside Quire: `libs/lexis`, `libs/streams`, `libs/kit` |
 | `bake/` | The baker: cache, keys, converter contract |
 | `pack/base/convert/` | The converters: markdown, mermaid, card, picture |
 | `examples/` | Complete sites, and what `quire new` copies |
