@@ -1,7 +1,6 @@
 package site
 
 import (
-	"cmp"
 	"errors"
 	"fmt"
 	"io"
@@ -25,7 +24,8 @@ func front[T any](b model.BakedDocument) (T, error) {
 	return v, nil
 }
 
-func load(baked []model.BakedDocument) ([]model.Document, error) {
+// load names each document after its file, or after its folder when it is the index.md there, beneath under.
+func load(under string, baked []model.BakedDocument) ([]model.Document, error) {
 	out := make([]model.Document, 0, len(baked))
 	bySlug := map[string]string{}
 	for _, b := range baked {
@@ -37,6 +37,7 @@ func load(baked []model.BakedDocument) ([]model.Document, error) {
 		if slug == "index" {
 			slug = path.Base(path.Dir(b.Path))
 		}
+		slug = under + slug
 		if other, taken := bySlug[slug]; taken {
 			return nil, fmt.Errorf("%s and %s share the slug %q", other, b.Path, slug)
 		}
@@ -46,14 +47,11 @@ func load(baked []model.BakedDocument) ([]model.Document, error) {
 	return out, nil
 }
 
-func (s *Site) documents(pattern string) ([]model.BakedDocument, error) {
-	names, err := s.from.Names(pattern)
-	if err != nil {
-		return nil, err
-	}
+func (s *Site) documents(names []string) ([]model.BakedDocument, error) {
 	s.read = true
 	docs := make([]model.BakedDocument, len(names))
 	for i, name := range names {
+		var err error
 		if docs[i], err = s.from.Document(name); err != nil {
 			return nil, err
 		}
@@ -65,11 +63,19 @@ func (s *Site) documents(pattern string) ([]model.BakedDocument, error) {
 }
 
 // Names is the documents under the content root that match a pattern.
-func (s *Site) Names(pattern string) ([]string, error) { return s.from.Names(pattern) }
+// A README.md is a note to whoever reads the folder, and never one of them.
+func (s *Site) Names(pattern string) ([]string, error) {
+	names, err := s.from.Names(pattern)
+	return slices.DeleteFunc(names, func(name string) bool { return path.Base(name) == "README.md" }), err
+}
 
 // Document reads one file under the content root: its frontmatter into T, and its body as HTML.
 func (s *Site) Document[T any](name string) (T, string, error) {
-	baked, err := s.documents(name)
+	var baked []model.BakedDocument
+	names, err := s.from.Names(name)
+	if err == nil {
+		baked, err = s.documents(names)
+	}
 	if err == nil && len(baked) != 1 {
 		err = fmt.Errorf("quire: markdown %s: no such file under the content root", name)
 	}
@@ -86,32 +92,64 @@ func (s *Site) Markdown(name string) (templ.Component, error) {
 	return templ.Raw(html), err
 }
 
-// Collection is the documents in a folder: each file in it, and each folder in it that holds an index.md, named after the folder.
-func (s *Site) Collection(spec model.Spec) (*model.Collection, error) {
-	baked, err := s.documents(cmp.Or(spec.Markdown, spec.ID+"/*.md"))
+func (s *Site) loaded(under string, names []string) ([]model.Document, error) {
+	baked, err := s.documents(names)
 	if err != nil {
 		return nil, err
 	}
-	baked = slices.DeleteFunc(baked, func(b model.BakedDocument) bool { return path.Base(b.Path) == "index.md" })
-	if spec.Markdown == "" {
-		folders, err := s.documents(spec.ID + "/*/index.md")
-		if err != nil {
-			return nil, err
-		}
-		baked = append(baked, folders...)
-	}
-	docs, err := load(baked)
+	docs, err := load(under, baked)
 	if err != nil {
 		return nil, err
 	}
 	for i, d := range docs {
-		name := d.Meta.Picture
-		if name == "" {
+		if d.Meta.Picture == "" {
 			continue
 		}
-		if docs[i].Picture, err = s.Picture(model.Resolve(d.Path, name)); err != nil {
-			return nil, fmt.Errorf("%s/%s: %w", spec.ID, d.Slug, err)
+		if docs[i].Picture, err = s.Picture(model.Resolve(d.Path, d.Meta.Picture)); err != nil {
+			return nil, fmt.Errorf("%s: %w", d.Path, err)
 		}
+	}
+	return docs, nil
+}
+
+// tree is the documents of a folder, named beneath under: each file in it, and each folder in it that holds an index.md, with that folder's own documents as its children.
+// The folder's own index.md is not one of them.
+func (s *Site) tree(folder, under string) ([]model.Document, error) {
+	names, err := s.Names(folder + "/*.md")
+	if err != nil {
+		return nil, err
+	}
+	names = slices.DeleteFunc(names, func(name string) bool { return path.Base(name) == "index.md" })
+	folders, err := s.Names(folder + "/*/index.md")
+	if err != nil {
+		return nil, err
+	}
+	docs, err := s.loaded(under, append(names, folders...))
+	if err != nil {
+		return nil, err
+	}
+	for i := len(names); i < len(docs); i++ {
+		if docs[i].Children, err = s.tree(path.Dir(docs[i].Path), docs[i].Slug+"/"); err != nil {
+			return nil, err
+		}
+	}
+	return docs, nil
+}
+
+// Collection is the documents in a folder, as a tree: a folder in it that holds an index.md is a document, and the documents in that folder are its children.
+// With a glob of its own it is the files that match, and flat.
+func (s *Site) Collection(spec model.Spec) (*model.Collection, error) {
+	var docs []model.Document
+	var err error
+	if spec.Markdown == "" {
+		docs, err = s.tree(spec.ID, "")
+	} else if names, e := s.Names(spec.Markdown); e != nil {
+		err = e
+	} else {
+		docs, err = s.loaded("", slices.DeleteFunc(names, func(name string) bool { return path.Base(name) == "index.md" }))
+	}
+	if err != nil {
+		return nil, err
 	}
 	return model.Collect(spec, docs, s.drafts)
 }
@@ -128,10 +166,10 @@ func (s *Site) AddCollectionPages(c *model.Collection, listing templ.Component, 
 	})
 }
 
-// AddDocumentPages gives each of a collection's documents a page at its address, with its aliases leading there and its place in the sitemap.
+// AddDocumentPages gives each of a collection's documents, at every depth, a page at its address, with its aliases leading there and its place in the sitemap.
 // A page is drawn on its first request and kept.
 func (s *Site) AddDocumentPages(col *model.Collection, page func(model.Document) (model.PageSpec, templ.Component)) {
-	s.route("GET "+col.Path()+"/{slug}", s.owner, func(w http.ResponseWriter, r *http.Request) {
+	s.route("GET "+col.Path()+"/{slug...}", s.owner, func(w http.ResponseWriter, r *http.Request) {
 		doc, ok := col.Get(r.PathValue("slug"))
 		if !ok {
 			if out, placed := w.(*placedWriter); placed {
@@ -142,7 +180,7 @@ func (s *Site) AddDocumentPages(col *model.Collection, page func(model.Document)
 		}
 		s.render(s.page(page(doc)))(w, r)
 	}).Shared = true
-	for _, d := range col.Docs() {
+	for d := range col.All() {
 		href := col.Href(d)
 		if err := s.reserve("GET "+href, s.owner); err != nil {
 			s.fail("%w", err)

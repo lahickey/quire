@@ -25,6 +25,10 @@ The body starts here.
 The file's name is its address: `content/posts/hello.md` is served at `/posts/hello`.
 
 A document can also be a folder: `content/posts/hello/index.md` is the same document, with its pictures beside it in `hello/`, so the folder can be kept or moved whole.
+The other documents in that folder are its children: `content/posts/hello/credits.md` is served at `/posts/hello/credits`, with its aliases and its place in the sitemap, and is in no listing but its parent's.
+A child can be a folder with children of its own, to any depth.
+A folder with no `index.md` is no document, and neither is anything in it.
+A `README.md` is never a document, so a folder can carry a note to whoever reads it.
 
 ## A site from the folder
 

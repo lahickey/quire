@@ -5,6 +5,8 @@ import (
 	"bytes"
 	"cmp"
 	"fmt"
+	"iter"
+	"path"
 	"slices"
 	"strings"
 
@@ -49,6 +51,8 @@ type Document struct {
 	Headings []Heading
 
 	Picture Picture
+	// Children are the documents in its folder, when it is one: each beneath it in the address, and in no listing but its own.
+	Children []Document
 }
 
 type Collection struct {
@@ -87,6 +91,25 @@ func published(docs []Document, drafts bool) []Document {
 	return docs[:n]
 }
 
+// arranged is a tree with its drafts gone, unless they are wanted, and each level in order.
+func arranged(docs []Document, drafts bool, sort func(a, b Document) int) []Document {
+	docs = published(docs, drafts)
+	slices.SortStableFunc(docs, sort)
+	for i := range docs {
+		docs[i].Children = arranged(docs[i].Children, drafts, sort)
+	}
+	return docs
+}
+
+func each(docs []Document, yield func(Document) bool) bool {
+	for _, d := range docs {
+		if !yield(d) || !each(d.Children, yield) {
+			return false
+		}
+	}
+	return true
+}
+
 func modified(m Meta) string {
 	if mod := m.LastMod(); !mod.Equal(m.Date.Time) {
 		return mod.ISO()
@@ -107,22 +130,39 @@ func (m Meta) LastMod() Date {
 	return m.Date
 }
 
+// Docs is the collection's own documents: the top of the tree.
 func (c *Collection) Docs() []Document { return c.docs }
 
 func (c *Collection) Len() int { return len(c.docs) }
 
+// All is every document, at every depth, each before its children.
+func (c *Collection) All() iter.Seq[Document] {
+	return func(yield func(Document) bool) { each(c.docs, yield) }
+}
+
+// Get is a document by its slug, which for a child is its place beneath its parents: hello/credits.
 func (c *Collection) Get(slug string) (Document, bool) {
 	d, ok := c.bySlug[slug]
 	return d, ok
 }
 
+// Parent is the document a child belongs to.
+func (c *Collection) Parent(child Document) (Document, bool) {
+	return c.Get(path.Dir(child.Slug))
+}
+
+// Neighbours are the documents either side of one, among those it is listed with.
 func (c *Collection) Neighbours(d Document) (prev, next *Document) {
-	i := slices.IndexFunc(c.docs, func(o Document) bool { return o.Slug == d.Slug })
-	if i > 0 {
-		prev = &c.docs[i-1]
+	among := c.docs
+	if parent, ok := c.Parent(d); ok {
+		among = parent.Children
 	}
-	if i >= 0 && i < len(c.docs)-1 {
-		next = &c.docs[i+1]
+	i := slices.IndexFunc(among, func(o Document) bool { return o.Slug == d.Slug })
+	if i > 0 {
+		prev = &among[i-1]
+	}
+	if i >= 0 && i < len(among)-1 {
+		next = &among[i+1]
 	}
 	return prev, next
 }
@@ -220,32 +260,31 @@ func Collect(spec Spec, docs []Document, drafts bool) (*Collection, error) {
 	kinds := spec.Tags.kinds()
 	if spec.Tags != nil {
 		var unknown []string
-		for _, d := range docs {
+		each(docs, func(d Document) bool {
 			for _, t := range d.Meta.Tags {
 				if _, ok := kinds[tagKey(t)]; !ok && tagKey(t) != "" {
 					unknown = append(unknown, t)
 				}
 			}
-		}
+			return true
+		})
 		if len(unknown) > 0 {
 			slices.Sort(unknown)
 			return nil, fmt.Errorf("%s: unclassified: %s", spec.ID, strings.Join(slices.Compact(unknown), ", "))
 		}
 	}
-	docs = published(docs, drafts)
 	sort := spec.Sort
 	if sort == nil {
 		sort = func(a, b Document) int {
 			return cmp.Or(cmp.Compare(b.Meta.Priority, a.Meta.Priority), b.Meta.Date.Compare(a.Meta.Date.Time), strings.Compare(a.Slug, b.Slug))
 		}
 	}
-	slices.SortStableFunc(docs, sort)
 	col := &Collection{
 		id: spec.ID, title: spec.Title, desc: spec.Description,
-		docs: docs, bySlug: make(map[string]Document, len(docs)),
+		docs: arranged(docs, drafts, sort), bySlug: map[string]Document{},
 		kinds: kinds, badges: spec.Badges,
 	}
-	for _, d := range docs {
+	for d := range col.All() {
 		col.bySlug[d.Slug] = d
 	}
 	return col, nil

@@ -271,11 +271,11 @@ func TestAliases(t *testing.T) {
 }
 
 func TestFrontmatterFailsLoad(t *testing.T) {
-	if _, err := load([]model.BakedDocument{{Path: "x.md", Front: "title: A\nnope: 1"}}); err == nil {
+	if _, err := load("", []model.BakedDocument{{Path: "x.md", Front: "title: A\nnope: 1"}}); err == nil {
 		t.Error("an unknown frontmatter field loaded")
 	}
 	docs := []model.BakedDocument{{Path: "a/intro.md", Front: "title: A"}, {Path: "b/intro.md", Front: "title: B"}}
-	if _, err := load(docs); err == nil || !strings.Contains(err.Error(), "intro") {
+	if _, err := load("", docs); err == nil || !strings.Contains(err.Error(), "intro") {
 		t.Errorf("two documents with one slug loaded: %v", err)
 	}
 }
@@ -684,25 +684,44 @@ func TestPlace(t *testing.T) {
 }
 
 func TestAFolderWithAnIndexIsADocument(t *testing.T) {
-	fsys := fstest.MapFS{
-		"writing/index.md":   &fstest.MapFile{Data: []byte("---\ntitle: Writing\n---\nx\n")},
-		"writing/a.md":       &fstest.MapFile{Data: []byte("---\ntitle: A\ndate: 2026-01-01\n---\nx\n")},
-		"writing/b/index.md": &fstest.MapFile{Data: []byte("---\ntitle: B\ndate: 2026-02-01\n---\nx\n")},
+	doc := func(front string) *fstest.MapFile {
+		return &fstest.MapFile{Data: []byte("---\n" + front + "---\nx\n")}
 	}
-	var slugs []string
-	_, err := served(t, fsys, model.Identity{}, func(s *Site) error {
-		c, err := s.Collection(model.Spec{ID: "writing"})
-		slugs = nil
-		for _, d := range c.Docs() {
-			slugs = append(slugs, d.Slug)
-		}
-		return err
-	})
+	fsys := fstest.MapFS{
+		"posts/index.md":        doc("title: Posts\n"),
+		"posts/a.md":            doc("title: A\ndate: 2026-01-01\n"),
+		"posts/b/index.md":      doc("title: B\ndate: 2026-02-01\n"),
+		"posts/b/credits.md":    doc("title: Credits\naliases: [/credits.html]\n"),
+		"posts/b/more/index.md": doc("title: More\n"),
+		"posts/b/more/deep.md":  doc("title: Deep\n"),
+		"posts/b/pics/note.md":  doc("title: In a folder that is no document\n"),
+		"posts/b/README.md":     &fstest.MapFile{Data: []byte("not a document\n")},
+		"posts/c/loose.md":      doc("title: No index beside it\n"),
+		"posts/d/index.md":      doc("title: D\ndraft: true\n"),
+		"posts/d/hidden.md":     doc("title: Hidden\n"),
+	}
+	v, err := served(t, fsys, model.Identity{}, posts)
 	if err != nil {
 		t.Fatal(err)
 	}
-	slices.Sort(slugs)
-	if want := []string{"a", "b"}; !slices.Equal(slugs, want) {
-		t.Fatalf("the collection holds %v, want %v", slugs, want)
+	for at, want := range map[string]int{
+		"/posts/a":           http.StatusOK,
+		"/posts/b":           http.StatusOK,
+		"/posts/b/credits":   http.StatusOK,
+		"/posts/b/more":      http.StatusOK,
+		"/posts/b/more/deep": http.StatusOK,
+		"/posts/b/pics/note": http.StatusNotFound,
+		"/credits.html":      http.StatusMovedPermanently,
+		"/posts/credits":     http.StatusNotFound,
+		"/posts/b/README":    http.StatusNotFound,
+		"/posts/c/loose":     http.StatusNotFound,
+		"/posts/d/hidden":    http.StatusNotFound,
+	} {
+		if got := get(v, at).Code; got != want {
+			t.Errorf("%s answered %d, want %d", at, got, want)
+		}
+	}
+	if !slices.ContainsFunc(v.Locs(), func(l Loc) bool { return l.Path == "/posts/b/credits" }) {
+		t.Error("a document's child is not in the sitemap")
 	}
 }
