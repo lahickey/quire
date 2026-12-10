@@ -65,13 +65,13 @@ func Declare(s *site.Site) error {
 	}
 	base.Pages(s, notes)
 	// content/projects/*.md, with a listing and a page for each document that
-	// this names: the default look's grid of cards at /projects, and its
-	// article. A template of the site's own goes in either place.
+	// this names: a template of the site's own at /projects, and the default
+	// look's article. ui.CardListing is the default look's grid of cards.
 	projects, err := s.Collection(model.Spec{ID: "projects", Title: "Projects", Tags: kinds})
 	if err != nil {
 		return err
 	}
-	s.AddCollectionPages(projects, ui.CardListing(projects), func(d model.Document) templ.Component { return ui.Article(projects, d) })
+	s.AddCollectionPages(projects, projectsPage(projects), func(d model.Document) templ.Component { return ui.Article(projects, d) })
 	// A page is its head data and its body. This one takes the place of the
 	// default home page.
 	s.AddPage(model.PageSpec{Title: "Writing", Path: "/"}, homePage(notes, projects))

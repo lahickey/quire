@@ -18,6 +18,17 @@ templ homePage(notes, projects *model.Collection) {
 	</article>
 }
 
+// The listing of a collection, as a page of the site's own: a card to a row,
+// each with its picture at the width of the page.
+templ projectsPage(c *model.Collection) {
+	<article class="page">
+		<header class="page-head">
+			<h1>{ c.Title() }</h1>
+		</header>
+		@ui.CardList(ui.DocCards(ctx, c, c.Docs()))
+	</article>
+}
+
 // The contact page: a heading and a button of the site's own, round words that
 // come from markdown.
 templ contactPage(words templ.Component) {

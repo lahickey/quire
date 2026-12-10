@@ -360,6 +360,7 @@ li.tag {
 .card-list {
   display: flex;
   flex-direction: column;
+  max-width: calc(var(--qr-measure) - 2 * var(--qr-gutter));
   gap: var(--qr-space-6);
 }
 

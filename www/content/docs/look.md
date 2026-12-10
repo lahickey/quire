@@ -172,9 +172,11 @@ s.AddCollectionPages(projects, projectsPage(projects), func(d model.Document) te
 
 A collection with nothing in it gets neither page, and so no place in the navigation.
 
-The components it can use, also in `ui`: `Card` `CardGrid` `Cards` `Entries` `Img` `LazyFigure` `HeroFigure` `Code` `Contents` `DraftBadge` `Badges` `Tags` `BackLink` `ForwardLink` `Link` `Pager` `Nav` `ThemeToggle` `PalettePicker`.
+The components it can use, also in `ui`: `Card` `CardGrid` `CardList` `Cards` `Entries` `Img` `LazyFigure` `HeroFigure` `Code` `Contents` `DraftBadge` `Badges` `Tags` `BackLink` `ForwardLink` `Link` `Pager` `Nav` `ThemeToggle` `PalettePicker`.
 `Code(text)` is a code block with the copy button a fenced block gets; the install line on this site's home page is one.
 `Cards(c, docs)` is a grid of cards for those documents, as `Entries(c, docs)` is a list of rows, and `CardGrid(cards)` is one for cards made any other way: `DocCards(ctx, c, docs)` makes them from documents, to change or join before they are drawn.
+`CardList(cards)` is the same cards one to a row.
+`Card(card, size)` is one card, for a layout of your own: `size` is how wide that layout shows it, and its picture is fetched to suit. A size narrower than the card is drawn gives a soft picture.
 `Pager(c, d)` links to the documents before and after `d` in its collection. `Nav(c, p)` is the header's links: the site's name as the link home (see `WithBrand`), then each section.
 `DocCard(ctx, c, d)` fills a `Card` from a document: its link, its month and year as the kicker, title, summary, draft and featured flags, picture, badges and tags. A site changes the fields it wants different.
 
@@ -382,6 +384,36 @@ A class Quire ships works in a template of your own and in raw HTML in a documen
 </div>
 
 `.card-grid` lays out `ui.Card`s in columns of `Col`. The [documentation index](/docs) is one, and so are the cards on the home page, from a [`cards` fence](./content.md#cards).
+
+`.card-list` puts them one to a row, no wider than a page's text, as `ui.CardList` does.
+
+```html
+<div class="card-list">
+  <a class="card" href="/docs">
+    <span class="card-kicker">Feb 2026</span>
+    <h3 class="card-title">A card to a row</h3>
+    <p class="card-description">As wide as the text of a page.</p>
+  </a>
+  <a class="card" href="/">
+    <span class="card-kicker">Jan 2026</span>
+    <h3 class="card-title">And the next</h3>
+    <p class="card-description">Below it.</p>
+  </a>
+</div>
+```
+
+<div class="card-list">
+  <a class="card" href="/docs">
+    <span class="card-kicker">Feb 2026</span>
+    <h3 class="card-title">A card to a row</h3>
+    <p class="card-description">As wide as the text of a page.</p>
+  </a>
+  <a class="card" href="/">
+    <span class="card-kicker">Jan 2026</span>
+    <h3 class="card-title">And the next</h3>
+    <p class="card-description">Below it.</p>
+  </a>
+</div>
 
 `.page` is the page's width, with `.page--wide` and `.page--full` for three and four columns. This page is a `.page--wide` with a sidebar in it.
 

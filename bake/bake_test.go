@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/lahickey/quire/bake"
 	"github.com/lahickey/quire/internal/testkit"
@@ -112,5 +113,33 @@ func TestMountsAreFoundAsIfInTheContent(t *testing.T) {
 		if got := strings.Join(names, " "); got != want {
 			t.Errorf("%s finds %q, want %q", pattern, got, want)
 		}
+	}
+}
+
+func TestMountedContentIsAFileSystem(t *testing.T) {
+	content, product := t.TempDir(), t.TempDir()
+	for _, f := range []string{filepath.Join(content, "posts", "hello.md"), filepath.Join(product, "logo.png"), filepath.Join(product, "docs", "x.md")} {
+		if err := os.MkdirAll(filepath.Dir(f), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(f, []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, at := range []string{"img", "posts", "posts/img", "away/img"} {
+		fsys, err := bake.Mount(os.DirFS(content), map[string]string{at: product, "away/too": product})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := fstest.TestFS(fsys, at+"/logo.png", at+"/docs/x.md", "away/too/logo.png"); err != nil {
+			t.Errorf("mounted at %s: %v", at, err)
+		}
+	}
+	fsys, err := bake.Mount(fstest.MapFS{"posts/hello.md": {Data: []byte("x")}}, map[string]string{"img": product})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := fstest.TestFS(fsys, "posts/hello.md", "img/logo.png"); err != nil {
+		t.Error(err)
 	}
 }

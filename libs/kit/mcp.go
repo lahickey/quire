@@ -120,7 +120,7 @@ func tools(top, node *kong.Node, path []string, name ...string) []tool {
 		if flagNamed(n, "--json") == nil || n.Tag.Get("mcp") == "-" {
 			continue
 		}
-		t := tool{Tool: Tool{Name: strings.Join(called, "_"), Description: n.Help, InputSchema: Schema{Type: "object", Properties: map[string]Schema{}}}, node: n, top: top, path: at}
+		t := tool{Name: strings.Join(called, "_"), Description: n.Help, InputSchema: Schema{Type: "object", Properties: map[string]Schema{}}, node: n, top: top, path: at}
 		flags, positional := values(n, top)
 		for _, v := range append(flags, positional...) {
 			t.InputSchema.Properties[v.Name] = schemaOf(v)
