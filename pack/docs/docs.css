@@ -11,10 +11,7 @@
 
 .site-repo {
   margin-right: var(--qr-space-4);
-  font-size: var(--qr-text-xs);
   font-weight: var(--qr-weight-medium);
-  text-transform: uppercase;
-  letter-spacing: var(--qr-track-label);
   color: var(--qr-neutral-11);
 }
 
@@ -28,12 +25,13 @@
   align-items: flex-start;
   gap: var(--qr-space-5);
   padding: var(--qr-space-7) 0 var(--qr-space-5);
+  --qr-display-size: var(--qr-size-8);
+  --qr-display-lead: var(--qr-lead-8);
+  --qr-display-track: var(--qr-track-8);
 }
 
 .home-hero h1 {
   max-width: 18ch;
-  font-size: clamp(2.25rem, 6vw, 3.75rem);
-  line-height: 1.05;
 }
 
 .home-install {
@@ -43,7 +41,6 @@
 .home-install pre {
   padding: var(--qr-space-3) 5rem var(--qr-space-3) var(--qr-space-4);
   font-family: var(--qr-font-mono);
-  font-size: var(--qr-text-sm);
   color: var(--qr-neutral-11);
   background: var(--qr-surface);
   border: 1px solid var(--qr-neutral-6);
@@ -63,7 +60,6 @@
 .docs-menu {
   align-self: flex-start;
   padding: var(--qr-space-2) var(--qr-space-4);
-  font: inherit;
   font-weight: var(--qr-weight-medium);
   color: var(--qr-neutral-12);
   background: var(--qr-surface);
@@ -83,10 +79,6 @@
 
 .docs-label {
   margin-bottom: var(--qr-space-2);
-  font-size: var(--qr-text-xs);
-  font-weight: var(--qr-weight-semibold);
-  text-transform: uppercase;
-  letter-spacing: var(--qr-track-label);
   color: var(--qr-neutral-12);
 }
 
@@ -123,7 +115,12 @@
   min-width: 0;
 }
 
+.docs-main {
+  --qr-prose-size: var(--qr-size-3);
+  --qr-prose-lead: var(--qr-lead-5);
+  --qr-prose-track: var(--qr-track-3);
+}
+
 .docs-main .prose {
   grid-template-columns: [full-start text-start] min(100%, var(--qr-measure-text)) [text-end] 1fr [full-end];
-  font-size: 1rem;
 }

@@ -6,8 +6,6 @@
 .search-input {
   width: min(14rem, 32vw);
   padding: var(--qr-space-2) var(--qr-space-3);
-  font: inherit;
-  font-size: var(--qr-text-xs);
   color: var(--qr-neutral-12);
   background: var(--qr-surface);
   border: 1px solid var(--qr-neutral-6);
@@ -75,7 +73,6 @@
 }
 
 .search-hit-text {
-  font-size: var(--qr-text-xs);
   color: var(--qr-neutral-11);
   overflow-wrap: anywhere;
 }

@@ -16,7 +16,7 @@ import (
 var Files embed.FS
 
 var (
-	Sheets  = []string{"base.css", "toggle.css", "nav.css", "layout.css", "prose.css", "highlight.css"}
+	Sheets  = []string{"base.css", "type.css", "toggle.css", "nav.css", "layout.css", "prose.css", "highlight.css"}
 	Scripts = []string{"theme.js", "nav.js", "video.js"}
 
 	bright = []string{"sky", "mint", "lime", "yellow", "amber"}
@@ -55,8 +55,12 @@ func ScaleCSS(s model.Scale) []byte {
 // BreakpointCSS is what changes on a narrow screen. It goes after the sheets it overrides.
 func BreakpointCSS(s model.Scale) []byte {
 	inner := rootVars([]cssVar{
-		{"--qr-text-xl", "2rem"},
-		{"--qr-text-lg", "1.5rem"},
+		{"--qr-display-size", "var(--qr-size-7)"},
+		{"--qr-display-lead", "var(--qr-lead-7)"},
+		{"--qr-display-track", "var(--qr-track-7)"},
+		{"--qr-heading-size", "var(--qr-size-5)"},
+		{"--qr-heading-lead", "var(--qr-lead-5)"},
+		{"--qr-heading-track", "var(--qr-track-5)"},
 		{"--qr-nav-columns", "minmax(0, 1fr) auto"},
 		{"--qr-nav-links-column", "1"},
 		{"--qr-nav-end-column", "2"},

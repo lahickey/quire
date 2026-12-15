@@ -19,8 +19,8 @@ templ home(c *model.Collection) {
 					<figure class="art">
 						@ui.Img(d.Picture, model.SizeColumn, d.Meta.Title)
 					</figure>
-					<h2>{ d.Meta.Title }</h2>
-					<p class="piece-medium">{ d.Meta.Text("medium") }</p>
+					<h2 class="title">{ d.Meta.Title }</h2>
+					<p class="piece-medium label">{ d.Meta.Text("medium") }</p>
 				</a>
 			}
 		</div>
@@ -39,8 +39,8 @@ templ wall(c *model.Collection) {
 				<figure class="art">
 					@ui.Img(d.Picture, model.SizePageFull, d.Meta.Title)
 				</figure>
-				<h2>{ d.Meta.Title }</h2>
-				<p class="piece-medium">{ d.Meta.Text("medium") }</p>
+				<h2 class="title">{ d.Meta.Title }</h2>
+				<p class="piece-medium label">{ d.Meta.Text("medium") }</p>
 			</a>
 		}
 	</article>
@@ -52,7 +52,7 @@ templ piecePage(b *basket.Feature, c *model.Collection, d model.Document) {
 	<article class="page page--wide">
 		<header class="page-head">
 			<h1>{ d.Meta.Title }</h1>
-			<p class="piece-medium">{ d.Meta.Text("medium") }</p>
+			<p class="piece-medium label">{ d.Meta.Text("medium") }</p>
 		</header>
 		@ui.HeroFigure(d.Picture, model.SizePageWide, d.Meta.Title, "")
 		<div class="prose">

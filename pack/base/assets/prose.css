@@ -6,9 +6,6 @@
     [full-start] 1fr
     [text-start] min(100%, var(--qr-measure-text)) [text-end]
     1fr [full-end];
-  row-gap: var(--qr-space-5);
-  font-size: var(--qr-text-md);
-  line-height: var(--qr-lead-body);
 }
 
 .prose > * {
@@ -21,32 +18,42 @@
   grid-column: full;
 }
 
-.prose > .card-grid {
-  font-size: var(--qr-text-sm);
-}
-
-.prose h2,
-.prose h3 {
-  font-weight: var(--qr-weight-bold);
-  line-height: var(--qr-lead-tight);
-  color: var(--qr-neutral-12);
-  scroll-margin-top: calc(var(--qr-space-8) * 2);
-}
-
-.prose h2 {
-  font-size: var(--qr-text-lg);
-  letter-spacing: var(--qr-track-display);
-  text-transform: none;
+.prose > * + * {
   margin-top: var(--qr-space-5);
 }
 
-.prose h2:first-child {
-  margin-top: 0;
+.prose > * + :where(.figure, .diagram, .card-grid, table),
+.prose > :where(.figure, .diagram, .card-grid, table) + * {
+  margin-top: var(--qr-space-6);
 }
 
-.prose h3 {
-  font-size: var(--qr-text-md);
+.prose > * + :where(h2) {
+  margin-top: var(--qr-space-7);
+}
+
+.prose > * + :where(h3, h4) {
+  margin-top: var(--qr-space-6);
+}
+
+.prose > :where(h2) + * {
+  margin-top: var(--qr-space-4);
+}
+
+.prose > :where(h3, h4) + * {
   margin-top: var(--qr-space-2);
+}
+
+.prose :where(li, blockquote:not(.callout)) > * + * {
+  margin-top: var(--qr-space-3);
+}
+
+.prose li + li {
+  margin-top: var(--qr-space-2);
+}
+
+.prose :where(h2, h3, h4) {
+  color: var(--qr-neutral-12);
+  scroll-margin-top: calc(var(--qr-space-8) * 2);
 }
 
 .prose p,
@@ -58,14 +65,6 @@
 .prose ul,
 .prose ol {
   padding-left: var(--qr-space-5);
-}
-
-.prose li {
-  margin-bottom: var(--qr-space-2);
-}
-
-.prose li:last-child {
-  margin-bottom: 0;
 }
 
 .prose a:not([class]) {
@@ -80,7 +79,6 @@
 
 .prose code {
   font-family: var(--qr-font-mono);
-  font-size: 0.9em;
   background: var(--qr-surface-strong);
   padding: 0.2em 0.4em;
   border-radius: var(--qr-radius-s);
@@ -97,7 +95,6 @@
   max-width: 100%;
   overflow-x: auto;
   border-collapse: collapse;
-  font-size: 0.9em;
 }
 
 .prose th,
@@ -145,15 +142,7 @@
 .callout--caution { --callout-solid: var(--qr-error-solid); --qr-bg: var(--qr-error-tint); --callout-text: var(--qr-error-text); }
 
 .prose .callout-title {
-  font-size: var(--qr-text-xs);
-  font-weight: var(--qr-weight-semibold);
-  text-transform: uppercase;
-  letter-spacing: var(--qr-track-label);
   color: var(--callout-text);
-}
-
-.diagram {
-  margin: 0;
 }
 
 .pele {
@@ -207,9 +196,7 @@
 .palette {
   display: grid;
   gap: 3px;
-  margin-block: var(--qr-space-5);
   font-family: var(--qr-font-mono);
-  font-size: var(--qr-text-xs);
   color: var(--qr-neutral-11);
   text-align: center;
 }
@@ -233,8 +220,6 @@
   top: var(--qr-space-2);
   right: var(--qr-space-2);
   padding: var(--qr-space-1) var(--qr-space-2);
-  font: inherit;
-  font-size: var(--qr-text-xs);
   color: var(--qr-neutral-11);
   background: var(--qr-surface-strong);
   border: 1px solid var(--qr-neutral-6);

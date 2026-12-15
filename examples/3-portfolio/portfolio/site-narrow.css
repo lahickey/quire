@@ -1,3 +1,5 @@
 .home-intro {
-  font-size: var(--qr-text-md);
+  --qr-lede-size: var(--qr-size-5);
+  --qr-lede-lead: var(--qr-lead-5);
+  --qr-lede-track: var(--qr-track-5);
 }

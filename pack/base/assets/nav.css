@@ -41,10 +41,7 @@ html {
 .nav-link {
   position: relative;
   color: var(--qr-neutral-11);
-  font-size: var(--qr-text-xs);
   font-weight: var(--qr-weight-medium);
-  text-transform: uppercase;
-  letter-spacing: var(--qr-track-label);
   white-space: nowrap;
   padding-bottom: var(--qr-space-1);
 }
@@ -109,9 +106,7 @@ html {
   top: -0.1em;
   margin-right: var(--qr-space-3);
   padding-bottom: var(--qr-space-1);
-  font-size: var(--qr-text-md);
   font-weight: var(--qr-weight-bold);
-  letter-spacing: var(--qr-track-display);
   color: var(--qr-neutral-12);
 }
 

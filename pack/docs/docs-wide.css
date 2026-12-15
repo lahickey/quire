@@ -15,6 +15,12 @@
   scrollbar-color: var(--qr-neutral-6) transparent;
 }
 
+.home-hero {
+  --qr-display-size: var(--qr-size-9);
+  --qr-display-lead: var(--qr-lead-9);
+  --qr-display-track: var(--qr-track-9);
+}
+
 .docs-menu {
   display: none;
 }

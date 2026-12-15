@@ -6,7 +6,6 @@
   height: var(--qr-space-6);
   align-items: center;
   justify-content: center;
-  font: inherit;
   line-height: 1;
   cursor: pointer;
   color: var(--qr-neutral-11);
@@ -63,8 +62,6 @@
   align-items: center;
   gap: var(--qr-space-3);
   padding: var(--qr-space-2) var(--qr-space-3);
-  font: inherit;
-  font-size: var(--qr-text-sm);
   color: var(--qr-accent-11);
   background: transparent;
   border: none;

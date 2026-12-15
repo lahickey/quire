@@ -57,7 +57,7 @@ func homePage(notes, projects *model.Collection) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<article class=\"page page--wide\"><h1>Writing</h1><p class=\"home-intro\">Notes on building things, and the things built.</p>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<article class=\"page page--wide\"><h1>Writing</h1><p class=\"home-intro lede\">Notes on building things, and the things built.</p>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -174,7 +174,7 @@ func notFoundPage() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<article class=\"page\"><h1>Nothing here</h1><p class=\"home-intro\">That page was never written, or has moved. The <a href=\"/writing\">writing</a> is all still there.</p></article>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<article class=\"page\"><h1>Nothing here</h1><p class=\"home-intro lede\">That page was never written, or has moved. The <a href=\"/writing\">writing</a> is all still there.</p></article>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

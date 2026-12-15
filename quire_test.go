@@ -1,8 +1,11 @@
 package quire
 
 import (
+	"io/fs"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -102,6 +105,31 @@ func TestShipEmbedsEveryBundle(t *testing.T) {
 	for _, dir := range dirs {
 		if _, err := Bundle(model.BakeSpec{Dir: dir}); err != nil {
 			t.Errorf("the bundle baked into %q does not open: %v", dir, err)
+		}
+	}
+}
+
+func TestSheetsSetTypeOnlyThroughRoles(t *testing.T) {
+	decl := regexp.MustCompile(`(?m)^\s*(font|font-size|letter-spacing|text-transform|line-height)\s*:\s*([^;]*);`)
+	for _, root := range []string{"pack", "examples", "www"} {
+		err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() || filepath.Ext(path) != ".css" || d.Name() == "type.css" {
+				return err
+			}
+			body, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			for _, m := range decl.FindAllStringSubmatch(string(body), -1) {
+				if m[1] == "line-height" && (m[2] == "0" || m[2] == "1") {
+					continue
+				}
+				t.Errorf("%s sets %s; type comes from a role in type.css", path, m[1])
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
 		}
 	}
 }

@@ -11,7 +11,7 @@ You do not need it to build a site. Read it when a rule elsewhere seems arbitrar
 - **A site is known by its features, not its folder.** One description of the site drives both the bake and the serving, so the two cannot disagree.
 - **The bake converts and serving composes.** Everything slow happens once, ahead of time, and the binary that serves cannot convert at all.
 - **Layers only point down.** The data knows nothing of the components, and the components nothing of the site built from them.
-- **The look is tokens.** Sheets read roles and scale properties, never a hue or a pixel width.
+- **The look is tokens.** Sheets read roles and scale properties, never a hue, a type size or a pixel width.
 
 ## The words
 
@@ -274,9 +274,11 @@ A sheet reads the scale's variables and never writes a width query. `AddStyleshe
 
 Every custom property is `--qr-*`. A named feature uses its own prefix. Overriding a `--qr-*` token is a tweak, the same act as `WithScale`.
 
-## Colour, fonts, diagrams
+## Colour, type, fonts, diagrams
 
 A palette is roles. Sheets read the role, never a hue, and do not mix tints. The scales are Radix, because the light and dark pairs are already tuned. A test holds text contrast.
+
+Type is roles too. Each component choosing its own size is how a page ends up with five. The steps are Radix Themes', where each size comes with its own leading and tracking. Long reading and everything else are separate roles, `prose` and `body`. Only `type.css` writes a size, leading, tracking or case, and a test holds that.
 
 A browser face is woff2. A diagram is laid out in the bake, where there is no browser, so a font set carries how wide its characters are, read once from a TTF by `quire fonts`. The site hands the set to the converter, and no bake needs a font file to measure with. The share card is different: it draws glyphs, so it has two TTF faces of its own, and they need not be the site's. Quire writes `--qr-font` and `--qr-font-mono`.
 The font files are the base pack's, and the machinery is `site`'s: reading a set's description, writing its rules, preloading and serving. A site with no font set draws in the system's.

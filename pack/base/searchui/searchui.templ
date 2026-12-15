@@ -13,7 +13,7 @@ templ box(action, live string) {
 		data-on:input__debounce.150ms={ "@get('" + live + "', {contentType: 'form'})" }
 	>
 		<input
-			class="search-input"
+			class="search-input meta"
 			type="search"
 			name="q"
 			placeholder="Search  /"
@@ -36,7 +36,7 @@ templ hits(hs []search.Hit) {
 							<span class="search-hit-sep">›</span> { h.Heading }
 						}
 					</span>
-					<span class="search-hit-text">{ h.Before }<mark>{ h.Match }</mark>{ h.After }</span>
+					<span class="search-hit-text meta">{ h.Before }<mark>{ h.Match }</mark>{ h.After }</span>
 				</a>
 			</li>
 		}

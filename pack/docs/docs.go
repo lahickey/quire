@@ -134,7 +134,7 @@ func (p *Pack) Declare(s *site.Site) error {
 	s.AddStylesheets(css, "docs.css")
 	s.AddStylesheetsAt(model.WidthWide, css, "docs-wide.css")
 	if l.Repo != "" {
-		s.AddNavEnd(ui.Link(source(l.Repo), "site-repo"))
+		s.AddNavEnd(ui.Link(source(l.Repo), "site-repo label"))
 		s.AddFooterLinks(source(l.Repo))
 	}
 	if l.Footer != "" {

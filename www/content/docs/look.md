@@ -124,6 +124,48 @@ site.WithPalettePicker(harbour, palette.Moss, palette.Dusk)
 
 The `portfolio` example offers its own palette and two built-in ones.
 
+## Change the type
+
+Type is roles, as colour is. A role is a size with the leading and tracking that go with it, taken from one of nine steps, which are Radix Themes'. Each role has a weight, and a label is in capitals.
+
+<p class="display">Display</p>
+<p class="heading">Heading</p>
+<p class="title">Title</p>
+<p class="lede">Lede, the paragraph under a page's title.</p>
+<p class="body">Body, the text of everything that is not a document.</p>
+<p class="meta">Meta, for dates, captions and counts.</p>
+<p class="label">Label</p>
+
+| Role | Step | Is for |
+|-|-|-|
+| `display` | 8 | A page's title, `h1` |
+| `heading` | 6 | A section, `h2` |
+| `title` | 4 | An item, `h3` |
+| `lede` | 5 | The paragraph under a title |
+| `prose` | 4 | A document's text |
+| `body` | 3 | Everything else |
+| `meta` | 2 | Dates, captions, counts |
+| `label` | 1 | Kickers, badges, tags |
+
+`prose` takes its leading from two steps up, because long reading needs more room between lines than the rest of a page. Space between a document's blocks depends on the blocks: a heading sits closer to the text it leads than to the text before it.
+
+`h1`, `h2` and `h3` take their role by themselves. Anything else takes one by its class, such as `class="label"`.
+On a narrow screen `display` drops to step 7 and `heading` to step 5.
+
+`Root` in [`WithScale`](#scale) sizes all of it. To change one role, point it at another step:
+
+```css
+:root {
+  --qr-heading-size: var(--qr-size-5);
+  --qr-heading-lead: var(--qr-lead-5);
+  --qr-heading-track: var(--qr-track-5);
+}
+```
+
+On an element rather than `:root`, the change holds only inside it. That is how this site's documents are at step 3, not 4: `.docs-main` points `prose` there.
+
+Quire's sheets set type only through a role, and a test holds them to it. A site's own sheet can set anything.
+
 ## Add your own CSS
 
 Embed a stylesheet and add it in the site's feature:
@@ -296,7 +338,8 @@ Read the properties with `var()`; never restate the number.
 
 These sit on `:root` in `base.css`. Override the custom properties.
 
-- `--qr-text-xs`…`xl`, `--qr-space-*`, `--qr-weight-*`, `--qr-lead-*`, `--qr-track-*` and `--qr-measure-text`.
+- `--qr-space-*`, `--qr-weight-*` and `--qr-measure-text`.
+- `--qr-size-1`…`9`, `--qr-lead-1`…`9` and `--qr-track-1`…`9` are the type steps, and `--qr-<role>-size`, `-lead` and `-track` each [role](#change-the-type)'s. These are in `type.css`.
 - `--qr-section-gap` is the space between a page's sections. A rule dividing them pads by it, so the space either side matches.
 - `--qr-surface` is the background of a quiet surface such as a code block or a card, and `--qr-surface-strong` of a stronger one such as inline code or a tag. With `--qr-bg` they set how bright a site is: light starts a step further from white than dark does from black, and a site that wants otherwise overrides the three under `[data-theme="light"]` or `:root`.
 - `--qr-header` is the height of the header, which stays at the top of the window. Anchors and the docs sidebar sit below it by this much, so a header of your own that is taller or shorter sets it.
@@ -358,10 +401,10 @@ For anything a variable cannot do, such as a weight, each piece of code is a `sp
 
 ### Primitives
 
-Quire's own sheets are `base` `toggle` `nav` `layout` `prose` `highlight`, in that order.
+Quire's own sheets are `base` `type` `toggle` `nav` `layout` `prose` `highlight`, in that order.
 A class Quire ships works in a template of your own and in raw HTML in a document.
 
-`.kicker` is the small accent label cards and entries use for their dates; put it on any element.
+`.kicker` is a label in the accent colour, which cards and entries use for their dates; put it on any element.
 
 ```html
 <div class="kicker">Feb 2026</div>

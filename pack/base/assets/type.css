@@ -1,0 +1,152 @@
+:root {
+  --qr-size-1: 0.75rem;
+  --qr-size-2: 0.875rem;
+  --qr-size-3: 1rem;
+  --qr-size-4: 1.125rem;
+  --qr-size-5: 1.25rem;
+  --qr-size-6: 1.5rem;
+  --qr-size-7: 1.75rem;
+  --qr-size-8: 2.1875rem;
+  --qr-size-9: 3.75rem;
+
+  --qr-lead-1: 1rem;
+  --qr-lead-2: 1.25rem;
+  --qr-lead-3: 1.5rem;
+  --qr-lead-4: 1.625rem;
+  --qr-lead-5: 1.75rem;
+  --qr-lead-6: 1.875rem;
+  --qr-lead-7: 2.25rem;
+  --qr-lead-8: 2.5rem;
+  --qr-lead-9: 3.75rem;
+
+  --qr-track-1: 0.0025em;
+  --qr-track-2: 0em;
+  --qr-track-3: 0em;
+  --qr-track-4: -0.0025em;
+  --qr-track-5: -0.005em;
+  --qr-track-6: -0.00625em;
+  --qr-track-7: -0.0075em;
+  --qr-track-8: -0.01em;
+  --qr-track-9: -0.025em;
+
+  --qr-display-size: var(--qr-size-8);
+  --qr-display-lead: var(--qr-lead-8);
+  --qr-display-track: var(--qr-track-8);
+  --qr-heading-size: var(--qr-size-6);
+  --qr-heading-lead: var(--qr-lead-6);
+  --qr-heading-track: var(--qr-track-6);
+  --qr-title-size: var(--qr-size-4);
+  --qr-title-lead: var(--qr-lead-4);
+  --qr-title-track: var(--qr-track-4);
+  --qr-lede-size: var(--qr-size-5);
+  --qr-lede-lead: var(--qr-lead-5);
+  --qr-lede-track: var(--qr-track-5);
+  --qr-prose-size: var(--qr-size-4);
+  --qr-prose-lead: var(--qr-lead-6);
+  --qr-prose-track: var(--qr-track-4);
+  --qr-body-size: var(--qr-size-3);
+  --qr-body-lead: var(--qr-lead-3);
+  --qr-body-track: var(--qr-track-3);
+  --qr-meta-size: var(--qr-size-2);
+  --qr-meta-lead: var(--qr-lead-2);
+  --qr-meta-track: var(--qr-track-2);
+  --qr-label-size: var(--qr-size-1);
+  --qr-label-lead: var(--qr-lead-1);
+  --qr-label-track: 0.08em;
+}
+
+html {
+  font-size: var(--qr-text-root);
+}
+
+:where(button, input, select, textarea) {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+:where(h1),
+.display {
+  font-size: var(--qr-display-size);
+  line-height: var(--qr-display-lead);
+  letter-spacing: var(--qr-display-track);
+  font-weight: var(--qr-weight-bold);
+}
+
+:where(h2),
+.heading {
+  font-size: var(--qr-heading-size);
+  line-height: var(--qr-heading-lead);
+  letter-spacing: var(--qr-heading-track);
+  font-weight: var(--qr-weight-bold);
+}
+
+:where(h3),
+.title,
+.nav-brand {
+  font-size: var(--qr-title-size);
+  line-height: var(--qr-title-lead);
+  letter-spacing: var(--qr-title-track);
+  font-weight: var(--qr-weight-semibold);
+}
+
+.lede,
+.page-intro,
+.home-lede {
+  font-size: var(--qr-lede-size);
+  line-height: var(--qr-lede-lead);
+  letter-spacing: var(--qr-lede-track);
+}
+
+.prose {
+  font-size: var(--qr-prose-size);
+  line-height: var(--qr-prose-lead);
+  letter-spacing: var(--qr-prose-track);
+}
+
+body,
+.body,
+.prose > .card-grid,
+.prose table {
+  font-size: var(--qr-body-size);
+  line-height: var(--qr-body-lead);
+  letter-spacing: var(--qr-body-track);
+}
+
+.meta,
+.page-meta,
+.page-stats,
+.footer-inner,
+.figure figcaption,
+.toc-count,
+.tag-more,
+.code-copy,
+.palette {
+  font-size: var(--qr-meta-size);
+  line-height: var(--qr-meta-lead);
+  letter-spacing: var(--qr-meta-track);
+}
+
+.label,
+.kicker,
+.card-kicker,
+.entry-kicker,
+.featured-badge,
+.status-badge,
+.toc-title,
+.tag,
+.nav-link,
+.callout-title {
+  font-size: var(--qr-label-size);
+  line-height: var(--qr-label-lead);
+  letter-spacing: var(--qr-label-track);
+  font-weight: var(--qr-weight-semibold);
+  text-transform: uppercase;
+}
+
+.prose code {
+  font-size: 0.9em;
+}
+
+.prose pre {
+  line-height: var(--qr-body-lead);
+}

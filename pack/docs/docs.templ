@@ -51,7 +51,7 @@ templ Sidebar(c *Book, current string) {
 		<nav class="docs-nav" aria-label={ c.Title() }>
 			for _, g := range groups(c) {
 				if g.Title != "" {
-					<p class="docs-label">{ g.Title }</p>
+					<p class="docs-label label">{ g.Title }</p>
 				}
 				<ul>
 					for _, d := range g.Docs {

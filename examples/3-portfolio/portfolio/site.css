@@ -1,5 +1,7 @@
 .home-intro {
-  font-size: var(--qr-text-lg);
+  --qr-lede-size: var(--qr-size-7);
+  --qr-lede-lead: var(--qr-lead-7);
+  --qr-lede-track: var(--qr-track-7);
   color: var(--qr-neutral-11);
   max-width: var(--qr-measure-text);
 }
@@ -15,5 +17,4 @@
 
 .site-footer {
   color: var(--qr-neutral-10);
-  font-size: var(--qr-text-sm);
 }
