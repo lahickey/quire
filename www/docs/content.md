@@ -136,8 +136,16 @@ aliases: [/writing/quire]
 ```
 
 Each alias answers with a permanent redirect to the document, wherever the document now lives.
-This page names `/docs/frontmatter`, so [/docs/frontmatter](/docs/frontmatter) lands here.
 An alias that is already a page or a document, or that two documents both name, is a load error.
+
+An alias is [`AddRedirect`](./wiring.md) said in frontmatter. Use it for a document's own old addresses in the site that owns it.
+An address that belongs to the site rather than to a document, such as a file or a page from another repo mounted here, is the site's to redirect, in Go:
+
+```go
+s.AddRedirect("/docs/redirects", "/docs/content")
+```
+
+This site does just that, so [/docs/redirects](/docs/redirects) lands here.
 
 ## Markdown
 

@@ -61,6 +61,7 @@ func main() {
 - `AddRoute(method, path, handler)` is the raw mux: nothing added, never kept.
 - `AddSharedRoute(path, handler)` is a `GET` whose answer is the same for every visitor, so it is drawn on the first request for a path and kept. See [Features](./features.md#a-route-that-is-kept).
 - `AddFile(path, fsys, name)` serves a file directly, so Range still works, and returns its URL with a content hash, which is cached for good. Link to that.
+- `AddRedirect(from, to)` sends `from` permanently to `to`: an address that moved, of a page, a file or anything else. A document's own old addresses can be its [aliases](./content.md#aliases) instead.
 - `Markdown(name)` returns one baked markdown file as a component, and `Document[T](name)` returns its frontmatter read into `T`, and its body. See [Content](./content.md#markdown-outside-a-collection).
 - `Picture(name)` is a picture of the site's content, for a page of your own to place.
 - `Include(feature)` runs another [feature](./features.md) on the site: a pack, a basket, a search box.
@@ -172,7 +173,7 @@ Drafts are a separate flag, `--drafts`, so a draft can be checked with productio
 A leading `_` segment is a namespace with one owner: `/_quire/` is Quire's and `/_<name>/` is the feature's of that name.
 A [group](./features.md#groups) the site has given a gate owns everything under its name, `/admin/`, and only what was added to the group is there.
 A feature with no name, the site's own among them, has nothing under `/_`.
-Every route is checked the same way, whoever adds it. `AddPage`, `AddRoute` and `AddFile` fail the build on a path in another owner's namespace or on one already taken.
+Every route is checked the same way, whoever adds it. `AddPage`, `AddRoute`, `AddFile` and `AddRedirect` fail the build on a path in another owner's namespace or on one already taken.
 Everything Quire serves for itself is under `/_quire/`: `health`, `style.css`, `quire.js`, `datastar.js`, `fonts/`, `img/`.
 Datastar signals follow the same split: a feature's stream patches only `$<name>`.
 Only the files that have to be findable at a known location stay at the root: `robots.txt` and `sitemap.xml`.

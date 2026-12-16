@@ -186,13 +186,7 @@ func (s *Site) AddDocumentPages(col *model.Collection, page func(model.Document)
 			s.fail("%w", err)
 		}
 		for _, alias := range d.Meta.Aliases {
-			if !strings.HasPrefix(alias, "/") {
-				s.fail("%s: alias %q must start with /", d.Path, alias)
-				continue
-			}
-			if err := s.claim("GET "+alias, s.owner, http.RedirectHandler(href, http.StatusMovedPermanently).ServeHTTP); err != nil {
-				s.fail("%s: alias %w", d.Path, err)
-			}
+			s.AddRedirect(alias, href)
 		}
 		if !d.Meta.Draft {
 			s.sitemap = append(s.sitemap, Loc{Path: href, LastMod: d.Meta.LastMod().ISO()})

@@ -4,7 +4,6 @@ summary: "A Go site engine that turns a folder of markdown into a complete websi
 date: 2026-10-22
 draft: false
 featured: true
-aliases: [/writing/quire]
 extra:
   status: Live
 picture: banner.png

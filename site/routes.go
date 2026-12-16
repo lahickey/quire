@@ -131,6 +131,17 @@ func (s *Site) AddFile(urlPath string, fsys fs.FS, name string) string {
 	return s.versioned(urlPath, bundle.Hash(body))
 }
 
+// AddRedirect sends a request for from, permanently, to to: an address that moved, of a page, a file or anything else.
+func (s *Site) AddRedirect(from, to string) {
+	if !strings.HasPrefix(from, "/") {
+		s.fail("redirect %q must start with /", from)
+		return
+	}
+	if err := s.claim("GET "+from, s.owner, http.RedirectHandler(to, http.StatusMovedPermanently).ServeHTTP); err != nil {
+		s.fail("redirect %w", err)
+	}
+}
+
 // SetNotFound is the body of the page for an address nothing answers.
 func (s *Site) SetNotFound(body templ.Component) { s.notFound.set(body, s.own("the not-found page")) }
 

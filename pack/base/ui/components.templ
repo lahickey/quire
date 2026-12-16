@@ -112,6 +112,16 @@ func linkIcon(raw string) string {
 	return linkIcons[strings.TrimPrefix(u.Hostname(), "www.")]
 }
 
+func external(ctx context.Context, raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" {
+		return false
+	}
+	c, _ := model.ChromeOf(ctx)
+	own, host := strings.ToLower(c.Identity.Host()), strings.ToLower(u.Host)
+	return own == "" || (host != own && !strings.HasSuffix(host, "."+own))
+}
+
 templ Link(l model.Link, class string) {
 	{{ mark := linkIcon(l.URL) }}
 	<a
@@ -120,7 +130,7 @@ templ Link(l model.Link, class string) {
 			title={ l.Label }
 		}
 		class={ templ.KV(class, l.Badge == ""), templ.KV("link-badge", l.Badge != "") }
-		if strings.Contains(l.URL, "://") {
+		if external(ctx, l.URL) {
 			target="_blank"
 			rel="external noopener noreferrer"
 		}
