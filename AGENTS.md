@@ -3,9 +3,9 @@ Rules for coding agents working on Quire.
 ## Read first
 
 - [DEVELOPING.md](DEVELOPING.md): the tools, how to run, test and release.
-- [Design](www/content/docs/architecture.md): why Quire is shaped as it is, and the decisions it keeps to.
+- [Design](www/docs/architecture.md): why Quire is shaped as it is, and the decisions it keeps to.
 - [TODO.md](TODO.md): what is planned.
-- The page in `www/content/docs/` for whatever you are changing.
+- The page in `www/docs/` for whatever you are changing.
 
 ## Where things are
 
@@ -23,15 +23,15 @@ Rules for coding agents working on Quire.
 | `bake/` | The baker: cache, keys, converter contract |
 | `pack/base/convert/` | The converters: markdown, mermaid, card, picture |
 | `examples/` | Complete sites, and what `quire new` copies |
-| `www/` | The documentation site, built with `pack/docs` |
+| `www/` | The product page and the docs; a module of its own whose `Site()` hiddenbridge.io places |
 
 A package under `libs/` imports nothing else of Quire's.
 
 ## A change is not done until
 
 - `just test` passes. It regenerates templ, vets, lints and runs every example through `quire new`.
-- **It is documented and demonstrated.** A feature a site can use gets a section on its page in `www/content/docs/`, and that section shows the feature working on the page, not only its source: the rendered callout beside the markdown for it, the picture beside the line that places it. What this site cannot draw is shown as a screenshot of an example, retaken by `www/shots.sh`.
-- A new page is listed in `docs.sections` in `www/content/index.md`, or the site will not load.
+- **It is documented and demonstrated.** A feature a site can use gets a section on its page in `www/docs/`, and that section shows the feature working on the page, not only its source: the rendered callout beside the markdown for it, the picture beside the line that places it. What this site cannot draw is shown as a screenshot of an example, retaken by `www/shots.sh`.
+- A new page is listed in `docs.sections` in `www/docs/index.md`, or the site will not load.
 - A feature of the default look is in an example, with a check in `examples/examples_test.go`.
 - A converter whose output changed has `Version` bumped in its package under `pack/base/convert/`; `just test` says which. A new converter feature has an input in `pack/base/convert/testdata`.
 

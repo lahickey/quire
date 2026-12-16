@@ -102,6 +102,7 @@ quire.RunSites(
 ```
 
 - `Root` is the path a site is served under. The first has none.
+- A site with no `BaseURL` in its identity is at the first's address, under its root.
 - `Content` is the site's content folder, `content` if it names none, so each of several names its own.
 - `Mounts` puts other folders within the content, each at a path in it, as if their files were there. A portfolio can gather each product's page from the product's own repository, `Mounts: map[string]string{"products/assay": "../assay/www"}`, with the product's pictures beside it and its documentation in the same folder for a site of its own.
 - `Options` are the site's own, as the last arguments of `Run` are.

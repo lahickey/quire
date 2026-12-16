@@ -437,7 +437,7 @@ sample, err := s.Markdown("home/sample.md")
 The file is an ordinary document. Everything on this page works in it: highlighted code, pictures and diagrams.
 
 `s.Document[T](name)` returns the same file's frontmatter read into `T`, and its body as HTML, so a page's copy can sit in content rather than in Go. An unknown field fails the load.
-The [docs pack](./packs.md) reads this site's landing page that way.
+The [docs pack](./packs.md) reads its `index.md` that way.
 
 ## In depth
 

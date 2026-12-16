@@ -30,7 +30,7 @@ type Server struct {
 	mux      *http.ServeMux
 	pages    *serve.Pages
 	services []service
-	apex     string
+	hosts    map[string]string
 	health   string
 }
 
@@ -78,10 +78,22 @@ func New(sites ...*site.Site) (*Server, error) {
 	}
 	own := sites[0]
 	v := &Server{mux: http.NewServeMux(), pages: serve.NewPages(pageCache, own.Dev()), health: own.Chrome().Out(model.EnginePath + "health")}
-	if !own.Dev() {
-		v.apex = own.Identity().Host()
-	}
 	var err error
+	if !own.Dev() {
+		v.hosts = map[string]string{}
+		if apex := own.Identity().Host(); apex != "" {
+			v.hosts["www."+strings.ToLower(apex)] = strings.TrimSuffix(own.Identity().AbsURL("/"), "/")
+		}
+		for _, s := range sites {
+			for _, host := range s.Aliases() {
+				host = strings.ToLower(host)
+				if _, twice := v.hosts[host]; twice {
+					err = cmp.Or(err, fmt.Errorf("two sites answer at %s", host))
+				}
+				v.hosts[host] = strings.TrimSuffix(s.Chrome().AbsURL("/"), "/")
+			}
+		}
+	}
 	taken := map[string]bool{}
 	add := func(s *site.Site, pattern string, h http.HandlerFunc) {
 		if taken[pattern] {
@@ -143,7 +155,7 @@ func (v *Server) Start(ctx context.Context) error {
 func (v *Server) Stop(ctx context.Context) error { return v.stop(ctx, v.services) }
 
 func (v *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	if target, ok := serve.Redirect(r, v.apex); ok {
+	if target, ok := serve.Redirect(r, v.hosts); ok {
 		w.Header().Set("Cache-Control", "no-cache")
 		http.Redirect(w, r, target, http.StatusMovedPermanently)
 		return

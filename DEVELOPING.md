@@ -13,10 +13,9 @@
 
 `just example [name]` runs an example on :8091, and `just examples` lists them.
 `just dev [name]` adds live reload and drafts; generated `*_templ.go` is not a watch trigger.
-`just site` lists the documentation site's recipes. `just site run` runs it, and `just site dev` adds live reload; `PORT` moves either off :8091.
 `just lexis` lists the highlighter's recipes: `just lexis docs` rewrites the two pages made from the corpus, the languages and the benchmarks, and `just lexis diff go` lists where Lexis and Chroma disagree on a language.
-`just site shots` retakes the screenshots and the recording the docs show of the examples; it needs chromium and vhs.
-`just site deploy` bakes it, builds its image on this machine and deploys it to Fly; `just site build` stops at the image.
+`just shots` retakes the screenshots and the recording the docs show of the examples; it needs chromium and vhs.
+`www/` is what hiddenbridge.io publishes of Quire: the product page in `product/`, and the docs in `docs/`, served at `/quire`. `www/` is a module of its own, whose `Site()` is the docs site for that site to place. That site's dev server watches both.
 `just free` frees :8091 after a bad exit.
 
 ## Testing

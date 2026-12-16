@@ -1,5 +1,5 @@
 #!/bin/sh
-# Retakes the screenshots in content/docs/shots and the recording in content/docs from the examples. Needs chromium and vhs.
+# Retakes the screenshots in docs/shots and the recording in docs from the examples. Needs chromium and vhs.
 set -eu
 site=$(cd "$(dirname "$0")" && pwd)
 root=$site/..
@@ -15,7 +15,7 @@ serve() {
 
 shot() {
 	chromium --headless --disable-gpu --hide-scrollbars --window-size="1200,$3" --virtual-time-budget=5000 --screenshot="$tmp/$1.png" "http://127.0.0.1:$2" >/dev/null 2>&1
-	(cd "$root" && go run ./cmd/quire ingest "$site/content/docs/shots" "$1" "$tmp/$1.png")
+	(cd "$root" && go run ./cmd/quire ingest "$site/docs/shots" "$1" "$tmp/$1.png")
 }
 
 serve 1-site 8110
@@ -38,5 +38,5 @@ mkdir "$tmp/rec"
 cp -r "$root/examples/2-blog/content" "$tmp/rec"
 cp "$tmp/2-blog" "$tmp/rec/blog"
 (cd "$tmp/rec" && vhs "$site/bake.tape" >/dev/null)
-cp "$tmp/rec/bake.webm" "$tmp/rec/bake.png" "$site/content/docs"
+cp "$tmp/rec/bake.webm" "$tmp/rec/bake.png" "$site/docs"
 cp "$tmp/rec/bake.webm" "$tmp/rec/bake.png" "$root/examples/2-blog/content/posts"

@@ -1,7 +1,7 @@
 # Quire — plan
 
 What is not built yet, what is still to decide, and what is waiting.
-The shape Quire has, and why, is [the design page](./www/content/docs/architecture.md).
+The shape Quire has, and why, is [the design page](./www/docs/architecture.md).
 
 ## Not built yet
 
@@ -62,7 +62,7 @@ A route states how its response may be kept. Two ways are built: shared, one bod
   A generic function from another package, with its type inferred, crashes the compiler as an element of a composite literal: a struct field, or a slice or map element.
   Writing the type argument out avoids it. Nothing in Quire needs the crashing form now; drop this note when a point release carries the fix.
   Found 2026-11-20. Look once a month, next on 2026-12-20.
-- **Hand-written lexers for more of Lexis's languages.** [The benchmarks](./www/content/docs/benchmarks.md) list those run from rules slowest first; Java, Makefile and bash lead, and Rust and Lua are wanted.
+- **Hand-written lexers for more of Lexis's languages.** [The benchmarks](./www/docs/benchmarks.md) list those run from rules slowest first; Java, Makefile and bash lead, and Rust and Lua are wanted.
 - **More languages in Lexis**, as they are wanted. Swift, Ruby and PHP have rules in Chroma to import, each needing more rewriting than those done.
 - **A language from a file's first line.** A script with no extension, or XML under an extension Lexis does not list, is shown plain; when no filename matches, Lexis could look at the first line for `#!` or `<?xml`.
 - **zsh of its own.** It is lexed as bash, so what only zsh has is coloured roughly.

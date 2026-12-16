@@ -1,7 +1,8 @@
-// Package quire is the helpers over Quire's parts. Run is a whole site in one call: it bakes, builds and serves. RunSites is several. Docs: https://quire.hiddenbridge.io
+// Package quire is the helpers over Quire's parts. Run is a whole site in one call: it bakes, builds and serves. RunSites is several. Docs: https://hiddenbridge.io/quire
 package quire
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"flag"
@@ -161,9 +162,10 @@ func RunBare(id model.Identity, f site.Feature, extra ...site.Option) {
 }
 
 // RunSites is Run for several sites in one server, each with base beneath it and a content folder and a bundle of its own.
-// The first is the box's own, at the top, and each of the others is served under its root.
+// The first is the box's own, at the top, and each of the others is served under its root, at the first's address unless it names its own.
 func RunSites(sites ...Site) {
 	for i, st := range sites {
+		sites[i].Identity.BaseURL = cmp.Or(st.Identity.BaseURL, sites[0].Identity.BaseURL)
 		sites[i].Options = append([]site.Option{site.WithFeatures(base.Pack{})}, st.Options...)
 	}
 	run(sites...)

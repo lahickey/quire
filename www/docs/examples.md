@@ -6,8 +6,6 @@ summary: Six complete sites, each one to start from with quire new.
 Each example is a complete site in the repository, commented part by part.
 Each adds one thing to the one before, so they read in order, and each is a site to start from.
 
-Each but the last is also running on this site, beneath `/examples/`, from the same code and content.
-
 `quire new` copies one into a new directory as a site of its own, with a `go.mod`, a Dockerfile and a justfile.
 [Getting started](./getting-started.md#start-from-an-example) has its flags.
 
@@ -23,7 +21,6 @@ go run github.com/lahickey/quire/cmd/quire@latest new --from site mysite
 ```
 
 The source is [`examples/1-site`](https://github.com/lahickey/quire/tree/master/examples/1-site).
-It is [running here](/examples/site).
 
 ## A blog
 
@@ -37,7 +34,6 @@ go run github.com/lahickey/quire/cmd/quire@latest new --from blog mysite
 ```
 
 The source is [`examples/2-blog`](https://github.com/lahickey/quire/tree/master/examples/2-blog).
-It is [running here](/examples/blog).
 
 ## A portfolio
 
@@ -51,7 +47,6 @@ go run github.com/lahickey/quire/cmd/quire@latest new --from portfolio mysite
 ```
 
 The source is [`examples/3-portfolio`](https://github.com/lahickey/quire/tree/master/examples/3-portfolio).
-It is [running here](/examples/portfolio).
 
 ## A shop
 
@@ -66,7 +61,6 @@ go run github.com/lahickey/quire/cmd/quire@latest new --from shop mysite
 ```
 
 The source is [`examples/4-shop`](https://github.com/lahickey/quire/tree/master/examples/4-shop).
-It is [running here](/examples/shop).
 
 ## Documentation
 
@@ -80,7 +74,6 @@ go run github.com/lahickey/quire/cmd/quire@latest new --from docs mysite
 ```
 
 The source is [`examples/5-docs`](https://github.com/lahickey/quire/tree/master/examples/5-docs).
-It is [running here](/examples/docs).
 
 ## No look at all
 

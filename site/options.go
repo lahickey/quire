@@ -21,6 +21,11 @@ func WithPlace(p model.Place) Option {
 	return func(s *settings) { s.chrome.Place = p }
 }
 
+// WithAliases are other hosts the site answers at, each by sending a request on to the same path at the site's own address: an address it used to have.
+func WithAliases(hosts ...string) Option {
+	return func(s *settings) { s.aliases = append(s.aliases, hosts...) }
+}
+
 // WithLog is where the site and its services write. The default is slog's own.
 func WithLog(l *slog.Logger) Option {
 	return func(s *settings) { s.log = l }

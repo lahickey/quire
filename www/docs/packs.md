@@ -21,7 +21,7 @@ import (
 )
 
 func main() {
-  quire.Run(model.Identity{Name: "Quire", BaseURL: "https://quire.hiddenbridge.io"}, &docs.Pack{})
+  quire.Run(model.Identity{Name: "Example", BaseURL: "https://example.com"}, &docs.Pack{})
 }
 ```
 
@@ -60,7 +60,7 @@ docs:
 
 The body of the file is drawn below the hero, as any document is.
 The cards on a landing page are a [`cards` fence](./content.md#cards) in that body, so a picture or a recording goes above them by being written first.
-[This site's home page](/) is one.
+[`examples/5-docs`](https://github.com/lahickey/quire/tree/master/examples/5-docs) has one.
 
 The two buttons go to the first document and to `/docs`.
 

@@ -1,4 +1,4 @@
-// Package site is the table a site is declared on: its features run over a source, and the routes that leaves. Docs: https://quire.hiddenbridge.io
+// Package site is the table a site is declared on: its features run over a source, and the routes that leaves. Docs: https://hiddenbridge.io/quire
 package site
 
 import (
@@ -69,6 +69,7 @@ type settings struct {
 	icons    []asset
 	fontSet  fs.FS
 	features []Feature
+	aliases  []string
 }
 
 // Route is one line of a site's table. A shared route answers every visitor alike, so its response may be kept.

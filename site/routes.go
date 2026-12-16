@@ -158,6 +158,8 @@ func (s *Site) CacheControl(r *http.Request) string {
 
 func (s *Site) Dev() bool { return s.dev }
 
+func (s *Site) Aliases() []string { return s.aliases }
+
 // URL is an address in the namespace of the feature now declaring, which has to have a name.
 func (s *Site) URL(path string) string {
 	mustBeOpen(s.built, "an address")

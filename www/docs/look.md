@@ -215,7 +215,7 @@ s.AddCollectionPages(projects, projectsPage(projects), func(d model.Document) te
 A collection with nothing in it gets neither page, and so no place in the navigation.
 
 The components it can use, also in `ui`: `Card` `CardGrid` `CardList` `Cards` `Entries` `Img` `LazyFigure` `HeroFigure` `Code` `Contents` `DraftBadge` `Badges` `Tags` `BackLink` `ForwardLink` `Link` `Pager` `Nav` `ThemeToggle` `PalettePicker`.
-`Code(text)` is a code block with the copy button a fenced block gets; the install line on this site's home page is one.
+`Code(text)` is a code block with the copy button a fenced block gets; the install line on a docs landing page is one.
 `Cards(c, docs)` is a grid of cards for those documents, as `Entries(c, docs)` is a list of rows, and `CardGrid(cards)` is one for cards made any other way: `DocCards(ctx, c, docs)` makes them from documents, to change or join before they are drawn.
 `CardList(cards)` is the same cards one to a row.
 `Card(card, size)` is one card, for a layout of your own: `size` is how wide that layout shows it, and its picture is fetched to suit. A size narrower than the card is drawn gives a soft picture.
@@ -227,7 +227,7 @@ The components it can use, also in `ui`: `Card` `CardGrid` `CardList` `Cards` `E
 `ui.Link(l, class)` draws a `model.Link`, a label and a URL, as an anchor with the class it is given: a button with `btn-primary` or `btn-secondary`, plain text with none.
 A link to GitHub or LinkedIn gets that site's mark before its label.
 The mark is drawn in the text's own colour and at its size, so it follows the theme and the class.
-The Source link in this site's header is one, as is the Source button on its home page.
+The Source link in this site's header is one.
 
 ```templ
 @ui.Link(model.Link{Label: "GitHub", URL: "https://github.com/lahickey/quire"}, "btn-secondary")

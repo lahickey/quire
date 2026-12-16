@@ -321,7 +321,7 @@ A placed site can be mounted in somebody else's server, beside routes Quire does
 
 A server holds any number of placed sites, each with its own bundle, and the first is the box's own.
 Everything Quire serves for itself is under `/_quire/`, each site in a part of its own.
-"Several sites" is nothing more than several places: the documentation with its examples under `/examples/`, or a box of tenants.
+"Several sites" is nothing more than several places: two sites in one server, as `examples/several` is, or a box of tenants.
 The operator's level is the site at `/` and its `Admin` group; a tenant's is its own.
 
 ### Inside another program

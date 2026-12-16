@@ -11,14 +11,18 @@ import (
 )
 
 func TestRedirect(t *testing.T) {
-	for _, c := range []struct{ method, url, apex, want string }{
-		{"GET", "https://www.example.com/a?b=1", "example.com", "https://example.com/a?b=1"},
-		{"GET", "https://www.elsewhere.com/a", "example.com", ""},
-		{"GET", "/docs/?x=1", "", "/docs?x=1"},
-		{"POST", "/docs/", "", ""},
-		{"GET", "/", "", ""},
+	hosts := map[string]string{"www.example.com": "https://example.com", "old.example.com": "https://example.com/docs"}
+	for _, c := range []struct{ method, url, want string }{
+		{"GET", "https://www.example.com/a?b=1", "https://example.com/a?b=1"},
+		{"GET", "https://www.elsewhere.com/a", ""},
+		{"GET", "https://old.example.com/", "https://example.com/docs"},
+		{"GET", "https://old.example.com/?q=1", "https://example.com/docs?q=1"},
+		{"POST", "https://old.example.com/look", "https://example.com/docs/look"},
+		{"GET", "/docs/?x=1", "/docs?x=1"},
+		{"POST", "/docs/", ""},
+		{"GET", "/", ""},
 	} {
-		got, _ := Redirect(httptest.NewRequest(c.method, c.url, nil), c.apex)
+		got, _ := Redirect(httptest.NewRequest(c.method, c.url, nil), hosts)
 		if got != c.want {
 			t.Errorf("%s %s: redirected to %q, want %q", c.method, c.url, got, c.want)
 		}

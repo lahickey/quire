@@ -128,15 +128,18 @@ func (c coded) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	c[accepted(r, codings...)].write(w, r)
 }
 
-func Redirect(r *http.Request, apex string) (string, bool) {
-	if apex != "" {
-		host := r.Host
-		if h, _, err := net.SplitHostPort(host); err == nil {
-			host = h
+// Redirect is where a request goes instead, if anywhere: a host in hosts to the address it names, keeping the path, and a path with a trailing slash to the path without.
+func Redirect(r *http.Request, hosts map[string]string) (string, bool) {
+	host := r.Host
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
+	if to, ok := hosts[strings.ToLower(host)]; ok {
+		uri := r.URL.RequestURI()
+		if r.URL.Path == "/" {
+			uri = uri[1:]
 		}
-		if bare, ok := strings.CutPrefix(strings.ToLower(host), "www."); ok && bare == strings.ToLower(apex) {
-			return "https://" + bare + r.URL.RequestURI(), true
-		}
+		return to + uri, true
 	}
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		return "", false

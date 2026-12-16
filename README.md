@@ -45,7 +45,7 @@ Some words.
 
 `go run .` serves it on http://localhost:8090: home page, post index, post pages, navigation, a light and dark toggle, sitemap and robots.txt, with no templates or CSS of your own.
 
-To ship, `go run . bake`, then `go build -tags quire_nobake -overlay .quire/ship.json` ([how](https://quire.hiddenbridge.io/docs/getting-started#ship-it)).
+To ship, `go run . bake`, then `go build -tags quire_nobake -overlay .quire/ship.json` ([how](https://hiddenbridge.io/quire/docs/getting-started#ship-it)).
 The result is one binary that carries the whole site and none of the picture or diagram tooling.
 
 ## Examples
@@ -71,24 +71,24 @@ Two more are not starters: [`mounted`](./examples/mounted) is a program with a m
 
 ## Documentation
 
-The documentation is at [quire.hiddenbridge.io](https://quire.hiddenbridge.io).
-That site is itself built with Quire; its source is in [`www/`](./www).
+The documentation is at [hiddenbridge.io/quire](https://hiddenbridge.io/quire).
+Its pages are in [`www/docs/`](./www/docs).
 
-- [Getting started](https://quire.hiddenbridge.io/docs/getting-started)
-- [Examples](https://quire.hiddenbridge.io/docs/examples), each of them running
-- [A blog](https://quire.hiddenbridge.io/docs/blog)
-- [Content](https://quire.hiddenbridge.io/docs/content)
-- [Pictures](https://quire.hiddenbridge.io/docs/pictures)
-- [The look](https://quire.hiddenbridge.io/docs/look)
-- [Wiring](https://quire.hiddenbridge.io/docs/wiring)
-- [Features](https://quire.hiddenbridge.io/docs/features)
-- [Services](https://quire.hiddenbridge.io/docs/services)
-- [Packs](https://quire.hiddenbridge.io/docs/packs)
-- [The parts](https://quire.hiddenbridge.io/docs/parts)
-- [Baking](https://quire.hiddenbridge.io/docs/bake)
-- [Deploying](https://quire.hiddenbridge.io/docs/deploy)
-- [Lexis](https://quire.hiddenbridge.io/docs/lexis), the syntax highlighter, and [its benchmarks](./www/content/docs/benchmarks.md)
-- [Design](https://quire.hiddenbridge.io/docs/architecture)
+- [Getting started](https://hiddenbridge.io/quire/docs/getting-started)
+- [Examples](https://hiddenbridge.io/quire/docs/examples)
+- [A blog](https://hiddenbridge.io/quire/docs/blog)
+- [Content](https://hiddenbridge.io/quire/docs/content)
+- [Pictures](https://hiddenbridge.io/quire/docs/pictures)
+- [The look](https://hiddenbridge.io/quire/docs/look)
+- [Wiring](https://hiddenbridge.io/quire/docs/wiring)
+- [Features](https://hiddenbridge.io/quire/docs/features)
+- [Services](https://hiddenbridge.io/quire/docs/services)
+- [Packs](https://hiddenbridge.io/quire/docs/packs)
+- [The parts](https://hiddenbridge.io/quire/docs/parts)
+- [Baking](https://hiddenbridge.io/quire/docs/bake)
+- [Deploying](https://hiddenbridge.io/quire/docs/deploy)
+- [Lexis](https://hiddenbridge.io/quire/docs/lexis), the syntax highlighter, and [its benchmarks](./www/docs/benchmarks.md)
+- [Design](https://hiddenbridge.io/quire/docs/architecture)
 
 Working on Quire itself is in [DEVELOPING.md](./DEVELOPING.md).
 

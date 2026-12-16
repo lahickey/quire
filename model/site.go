@@ -19,7 +19,7 @@ const (
 	ThemeDark
 )
 
-var BuiltWithQuire = Link{Label: "Built with Quire", URL: "https://quire.hiddenbridge.io"}
+var BuiltWithQuire = Link{Label: "Built with Quire", URL: "https://hiddenbridge.io/products/quire"}
 
 type Icon struct{ Rel, Type, Href string }
 

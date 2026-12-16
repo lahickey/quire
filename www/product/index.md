@@ -10,7 +10,7 @@ extra:
 picture: banner.png
 links:
   - label: Documentation
-    url: https://quire.hiddenbridge.io
+    url: /quire
   - label: GitHub
     url: https://github.com/lahickey/quire
 tag: [Go, Templ, Datastar]
@@ -33,12 +33,16 @@ So Quire is Go all the way down:
 A folder of markdown and this:
 
 ```go
+package main
+
+import (
+  "github.com/lahickey/quire"
+  "github.com/lahickey/quire/model"
+  "github.com/lahickey/quire/pack/base"
+)
+
 func main() {
-  site := model.Site{Name: "Example", BaseURL: "https://example.com"}
-  quire.Run(site, func(e *quire.Engine) error {
-    _, err := e.AddCollection(model.Basic{ID: "posts"})
-    return err
-  })
+  quire.Run(model.Identity{Name: "Example", BaseURL: "https://example.com"}, base.Content())
 }
 ```
 
@@ -68,4 +72,4 @@ If the site starts, its content is sound.
 Anything live, such as a basket, a search box or a comment thread, is a plugin.
 State lives on the server and changes are pushed to every open tab, with no JavaScript to write on the client.
 
-The [documentation](https://quire.hiddenbridge.io) covers all of it, and its [Design](https://quire.hiddenbridge.io/docs/architecture) page explains why it is shaped the way it is.
+The [documentation](/quire) covers all of it, and its [Design](/quire/docs/architecture) page explains why it is shaped the way it is.
