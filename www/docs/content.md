@@ -1,7 +1,6 @@
 ---
 title: Content
 summary: Documents, frontmatter, what markdown can do, collections and tags.
-aliases: [/docs/frontmatter]
 ---
 
 A site's words live in a `content` folder, as markdown files.

@@ -15,7 +15,7 @@ site               --mount-->  a server, or a mux of your own
 ## The server
 
 A site has no server in it: its routes are a table, which `Routes()` reads.
-The server, in package `server`, makes a mux from that table and adds what claims the whole address space: the not-found page for every other path, `robots.txt`, the sitemap, the health check and the `www` redirect.
+The server, in package `server`, makes a mux from that table and adds what claims the whole address space: the not-found page for every other path, `robots.txt`, the sitemap, the health check and the subdomain redirect.
 It also runs the site's services: `Start` starts them in the order they were added, and `Stop` stops them in reverse.
 
 Building the site renders every fixed page, so a template error stops the binary at boot.
@@ -123,7 +123,7 @@ v, err := server.New(
 
 - **Each site is whole.** It has its own identity, features, look, groups and bundle, and is written as if it were alone at `/`. One of several can be given a server of its own later and nothing in it changes.
 - **Everything Quire serves for itself is under `/_quire/`**, each site in a part of its own, so one rule at a proxy covers every site on the box.
-- **The first site is the box's own.** The health check, `robots.txt`, the `www` redirect and the page for an address no site has are its. Every other site has its own not-found page under its root, and each has its own sitemap, which the one `robots.txt` lists.
+- **The first site is the box's own.** The health check, `robots.txt`, the subdomain redirect and the page for an address no site has are its. Every other site has its own not-found page under its root, and each has its own sitemap, which the one `robots.txt` lists.
 - **Two sites with a route at one address** fail when the server is made.
 - **Every site's services are started**, in the order the sites were given. One handed to several sites is started once, and told the environment of the first.
 

@@ -25,12 +25,13 @@ type service struct {
 }
 
 // Server serves one site or several, each where it was placed. The first is the box's own: the health check, robots.txt,
-// the www redirect and the page for an address no site has are its.
+// the subdomain redirect and the page for an address no site has are its.
 type Server struct {
 	mux      *http.ServeMux
 	pages    *serve.Pages
 	services []service
-	hosts    map[string]serve.Host
+	apex     string
+	home     string
 	health   string
 }
 
@@ -80,22 +81,7 @@ func New(sites ...*site.Site) (*Server, error) {
 	v := &Server{mux: http.NewServeMux(), pages: serve.NewPages(pageCache, own.Dev()), health: own.Chrome().Out(model.EnginePath + "health")}
 	var err error
 	if !own.Dev() {
-		v.hosts = map[string]serve.Host{}
-		if apex := own.Identity().Host(); apex != "" {
-			v.hosts["www."+strings.ToLower(apex)] = serve.Host{To: strings.TrimSuffix(own.Identity().AbsURL("/"), "/")}
-		}
-		for _, s := range sites {
-			for host, home := range s.Aliases() {
-				if _, twice := v.hosts[host]; twice {
-					err = cmp.Or(err, fmt.Errorf("two sites answer at %s", host))
-				}
-				h := serve.Host{To: strings.TrimSuffix(s.Chrome().AbsURL("/"), "/")}
-				if home != "" {
-					h.Home = own.Chrome().AbsURL(home)
-				}
-				v.hosts[host] = h
-			}
-		}
+		v.apex, v.home = strings.ToLower(own.Identity().Host()), strings.TrimSuffix(own.Identity().AbsURL("/"), "/")
 	}
 	taken := map[string]bool{}
 	add := func(s *site.Site, pattern string, h http.HandlerFunc) {
@@ -158,7 +144,7 @@ func (v *Server) Start(ctx context.Context) error {
 func (v *Server) Stop(ctx context.Context) error { return v.stop(ctx, v.services) }
 
 func (v *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	if target, ok := serve.Redirect(r, v.hosts); ok {
+	if target, ok := serve.Redirect(r, v.apex, v.home); ok {
 		w.Header().Set("Cache-Control", "no-cache")
 		http.Redirect(w, r, target, http.StatusMovedPermanently)
 		return

@@ -112,7 +112,7 @@ A route states how its response may be kept. Two ways are built: shared, one bod
   A static host often serves under a path, which is what a place is for.
 - **Public-bucket URLs, in the markup.** Emit the URL of variants somebody else serves in `srcset` so the browser never asks the origin at all. Edge-cached, no egress charge. The constraint is unchanged: every referenced variant must be in the bucket before it is referenced.
   A picture's URL goes out through the same place every other address does.
-- **A site placed by host.** `shop.hiddenbridge.io` for one of several sites in a server. The mux already routes by host; what is the box's own today, the `www` redirect and `robots.txt`, becomes each host's.
+- **A site placed by host.** `shop.hiddenbridge.io` for one of several sites in a server. The mux already routes by host; what is the box's own today, the subdomain redirect and `robots.txt`, becomes each host's, and the redirect passes over a placed host.
 - **A group gathered above the sites.** `/admin/<site>/` behind the server's own gate, for a platform whose operator owns admin. A group travels with its site until something wants this.
 - **Dev re-bakes in-process.** A site already bakes before it serves; with `--dev` it could also re-bake when content or masters change, so a watcher is only for Go and templ. A CMS needs the same thing: re-bake after an upload and swap the bundle, rather than a second bundle beside the first.
   Swapping a bundle is replacing an entry's and dropping what was kept from the old one, so a way to drop what the page cache keeps is built with it.

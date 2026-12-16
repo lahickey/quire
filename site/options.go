@@ -3,7 +3,6 @@ package site
 import (
 	"io/fs"
 	"log/slog"
-	"strings"
 
 	"github.com/lahickey/quire/model"
 	"github.com/lahickey/quire/model/palette"
@@ -20,17 +19,6 @@ func WithDev(on bool) Option {
 // Nothing the site or its features write changes: their addresses are placed coming in and going out.
 func WithPlace(p model.Place) Option {
 	return func(s *settings) { s.chrome.Place = p }
-}
-
-// WithAlias is a host the site used to have. A request on it goes to the same path at the site's own address, and one for its root to home,
-// an address of the box's own site or a whole URL, unless home is empty.
-func WithAlias(host, home string) Option {
-	return func(s *settings) {
-		if s.aliases == nil {
-			s.aliases = map[string]string{}
-		}
-		s.aliases[strings.ToLower(host)] = home
-	}
 }
 
 // WithLog is where the site and its services write. The default is slog's own.

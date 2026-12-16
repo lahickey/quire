@@ -128,21 +128,14 @@ func (c coded) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	c[accepted(r, codings...)].write(w, r)
 }
 
-// Host is where a request on a host goes: the same path under To, and the root to Home if it names one.
-type Host struct{ To, Home string }
-
-// Redirect is where a request goes instead, if anywhere: one on a host in hosts as that host says, and a path with a trailing slash to the path without.
-func Redirect(r *http.Request, hosts map[string]Host) (string, bool) {
+// Redirect is where a request goes instead, if anywhere: one on a subdomain of apex to the same path at home, and a path with a trailing slash to the path without.
+func Redirect(r *http.Request, apex, home string) (string, bool) {
 	host := r.Host
 	if h, _, err := net.SplitHostPort(host); err == nil {
 		host = h
 	}
-	if h, ok := hosts[strings.ToLower(host)]; ok {
-		uri, to := r.URL.RequestURI(), h.To
-		if r.URL.Path == "/" {
-			uri, to = uri[1:], cmp.Or(h.Home, h.To)
-		}
-		return to + uri, true
+	if apex != "" && strings.HasSuffix(strings.ToLower(host), "."+apex) {
+		return home + r.URL.RequestURI(), true
 	}
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		return "", false

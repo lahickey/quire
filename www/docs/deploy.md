@@ -36,14 +36,12 @@ Behind one that hands the site a path and not a whole host, start it with `--roo
 Set `Identity.BaseURL` to the address visitors use. It decides:
 
 - the canonical URL and share tags of every page, and whether `sitemap.xml` and `robots.txt` exist;
-- the `www` redirect, which sends `www.` on that host to the bare name;
+- the subdomain redirect, which sends any subdomain of that host, `www` among them, to the bare name;
 - whether the session cookie a feature uses is marked secure, which it is when the address is `https`.
 
 ## Redirects
 
-A trailing slash redirects to the path without one. `www` redirects to the host in `BaseURL`, and only to that host.
-`WithAlias(host, home)` names a host a site used to have. A request on it is sent to the same path at the site's address, under its root, so a site that moves from a host of its own to a path on another keeps every old link: `old.example.com/docs/look` goes to `example.com/old/docs/look`.
-Its root goes to `home` instead, an address of the box's own site or a whole URL, so the old front page can lead to whatever took its place. With `home` empty it goes to the site's root.
+A trailing slash redirects to the path without one. A request on any subdomain of the host in `BaseURL` goes to the same path there: `www.example.com/look` and `old.example.com/look` both go to `example.com/look`. Any other host is served as it is, so the health check, which arrives on the machine's address, is never redirected.
 Both are sent with `Cache-Control: no-cache`, so a browser cannot pin one.
 
 ## Health

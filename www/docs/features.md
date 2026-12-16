@@ -1,7 +1,6 @@
 ---
 title: Features
 summary: Add behaviour Quire does not have, and update pages live with Datastar.
-aliases: [/docs/plugins]
 ---
 
 A feature is the one way to add to a site: a basket, a search box, a comment thread, or the site's own pages.

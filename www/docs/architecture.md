@@ -301,7 +301,7 @@ The chrome is data, and holds no function that draws it.
 ## Serving
 
 A site is features run over a source, and has no server in it. Its routes are a table.
-The server makes a mux from the table and adds what claims the whole address space: the not-found page for every other path, `robots.txt`, the sitemap, the health check and the `www` redirect.
+The server makes a mux from the table and adds what claims the whole address space: the not-found page for every other path, `robots.txt`, the sitemap, the health check and the subdomain redirect.
 So a host that serves a site some other way is bound by none of those.
 A site's own files are not among them: its pictures are routes in its table, under `/_quire/`, so they go wherever the site is mounted.
 
