@@ -120,7 +120,7 @@ An `Option` is something that has to be known before a feature runs.
 - `WithIcons(fsys, names…)` serves each file in `fsys` at `/{name}` and links it in the head as an icon, typed by its extension. A name starting `apple-touch-icon` is linked as one.
 - `WithSiteCard` changes the share card the bake draws.
 - `WithFeatures(features…)` declares features beneath the site's own, before it runs. `Run` puts the base pack there, and live reload in dev.
-- `WithAliases(hosts…)` are hosts the site used to have, each redirecting to the same path at its address. See [Redirects](./deploy.md#redirects).
+- `WithAlias(host, home)` is a host the site used to have, redirecting to the same path at its address, and its root to `home`. See [Redirects](./deploy.md#redirects).
 - `WithLog(logger)` is the `*slog.Logger` the site, its features and its services write to. The default is `slog.Default()`.
 - `WithDev` and `WithDrafts` are what `--dev` and `--drafts` set.
 

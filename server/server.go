@@ -30,7 +30,7 @@ type Server struct {
 	mux      *http.ServeMux
 	pages    *serve.Pages
 	services []service
-	hosts    map[string]string
+	hosts    map[string]serve.Host
 	health   string
 }
 
@@ -80,17 +80,20 @@ func New(sites ...*site.Site) (*Server, error) {
 	v := &Server{mux: http.NewServeMux(), pages: serve.NewPages(pageCache, own.Dev()), health: own.Chrome().Out(model.EnginePath + "health")}
 	var err error
 	if !own.Dev() {
-		v.hosts = map[string]string{}
+		v.hosts = map[string]serve.Host{}
 		if apex := own.Identity().Host(); apex != "" {
-			v.hosts["www."+strings.ToLower(apex)] = strings.TrimSuffix(own.Identity().AbsURL("/"), "/")
+			v.hosts["www."+strings.ToLower(apex)] = serve.Host{To: strings.TrimSuffix(own.Identity().AbsURL("/"), "/")}
 		}
 		for _, s := range sites {
-			for _, host := range s.Aliases() {
-				host = strings.ToLower(host)
+			for host, home := range s.Aliases() {
 				if _, twice := v.hosts[host]; twice {
 					err = cmp.Or(err, fmt.Errorf("two sites answer at %s", host))
 				}
-				v.hosts[host] = strings.TrimSuffix(s.Chrome().AbsURL("/"), "/")
+				h := serve.Host{To: strings.TrimSuffix(s.Chrome().AbsURL("/"), "/")}
+				if home != "" {
+					h.Home = own.Chrome().AbsURL(home)
+				}
+				v.hosts[host] = h
 			}
 		}
 	}

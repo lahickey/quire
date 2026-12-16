@@ -69,7 +69,7 @@ type settings struct {
 	icons    []asset
 	fontSet  fs.FS
 	features []Feature
-	aliases  []string
+	aliases  map[string]string
 }
 
 // Route is one line of a site's table. A shared route answers every visitor alike, so its response may be kept.

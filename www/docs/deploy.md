@@ -42,7 +42,8 @@ Set `Identity.BaseURL` to the address visitors use. It decides:
 ## Redirects
 
 A trailing slash redirects to the path without one. `www` redirects to the host in `BaseURL`, and only to that host.
-`WithAliases(hosts…)` names hosts a site used to have. A request on one is sent to the same path at the site's address, under its root, so a site that moves from a host of its own to a path on another keeps every old link: `old.example.com/docs/look` goes to `example.com/old/docs/look`.
+`WithAlias(host, home)` names a host a site used to have. A request on it is sent to the same path at the site's address, under its root, so a site that moves from a host of its own to a path on another keeps every old link: `old.example.com/docs/look` goes to `example.com/old/docs/look`.
+Its root goes to `home` instead, an address of the box's own site or a whole URL, so the old front page can lead to whatever took its place. With `home` empty it goes to the site's root.
 Both are sent with `Cache-Control: no-cache`, so a browser cannot pin one.
 
 ## Health
