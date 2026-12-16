@@ -22,7 +22,9 @@ type BakeSpec struct {
 	// Mounts puts other folders within the content, each at a path in it, as if their files were there.
 	Mounts map[string]string
 	Dir    string
-	Log    *slog.Logger
+	// Local is a bake for the binary that made it, which serves it at once: its bundle is run/, apart from the bundle a build ships.
+	Local bool
+	Log   *slog.Logger
 }
 
 // PictureSlot is a picture or a video beside the text. Figure says it stood in a paragraph of its own.
@@ -65,7 +67,12 @@ func (s BakeSpec) WithDefaults() BakeSpec {
 	return s
 }
 
-func (s BakeSpec) Bundle() string { return filepath.Join(s.Dir, "bundle") }
+func (s BakeSpec) Bundle() string {
+	if s.Local {
+		return filepath.Join(s.Dir, "run")
+	}
+	return filepath.Join(s.Dir, "bundle")
+}
 
 func (s BakeSpec) Cache() string { return filepath.Join(s.Dir, "cache") }
 

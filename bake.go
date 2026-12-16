@@ -73,7 +73,7 @@ func CardFont(regular, bold []byte) error {
 // Only a binary that can bake has it, so call it from a file with the build constraint !quire_nobake.
 func Converters(more ...bake.Tools) { sets = append(sets, more...) }
 
-// Bake bakes a site's content into the folder spec names, and writes the ship.go that embeds every bundle this run has baked.
+// Bake bakes a site's content into the folder spec names and, unless the bake is local, writes the ship.go that embeds every bundle this run has baked.
 // A program with several sites bakes each, under a folder of its own beneath .quire.
 func Bake(d *site.Description, spec model.BakeSpec) error {
 	spec = spec.WithDefaults()
@@ -91,7 +91,7 @@ func Bake(d *site.Description, spec model.BakeSpec) error {
 	if err := d.Collect(baker); err != nil {
 		return err
 	}
-	if _, err := baker.Finish(); err != nil {
+	if _, err := baker.Finish(); err != nil || spec.Local {
 		return err
 	}
 	if !slices.Contains(bakedDirs, spec.Bundle()) {

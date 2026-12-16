@@ -42,11 +42,12 @@ A file nothing refers to, a PDF say, is shipped with `AddFile`, and an icon with
 Both live under `.quire`, beside the site.
 
 - The **cache** (`.quire/cache`) is incremental: over an unchanged library a bake costs a hash per master. Files a narrower bake did not ask for stay in the cache until it is wiped.
-- The **bundle** (`.quire/bundle`) is fresh each time, so stale files cannot ship.
+- The **bundle** (`.quire/bundle`) is fresh each time, so stale files cannot ship. Only `bake` writes it, with the `ship.go` that embeds it.
+- A binary that bakes as it starts, `go run .` with or without `--dev`, bakes for itself into `.quire/run`, from the same cache. A dev server left running beside a build never touches what the build ships.
 
 The bake writes `.quire/.gitignore` ignoring everything in it, itself included: `.quire` is never committed and can be deleted at any time.
 
-A site reads the bundle off disk when it can bake and out of the embed when it cannot, the same artifact either way.
+A site that can bake reads its own `.quire/run` off disk. One that cannot reads the bundle out of the embed, or off disk beside it.
 It never encodes: a variant it was not given is a 404.
 
 ## Controls

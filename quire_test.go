@@ -107,6 +107,19 @@ func TestShipEmbedsEveryBundle(t *testing.T) {
 			t.Errorf("the bundle baked into %q does not open: %v", dir, err)
 		}
 	}
+	shipped, _ := os.Stat(".quire/bundle")
+	if err := Bake(d, model.BakeSpec{Local: true}); err != nil {
+		t.Fatal(err)
+	}
+	if again, err := os.ReadFile(".quire/ship.go"); err != nil || string(again) != string(ship) {
+		t.Errorf("a local bake rewrote ship.go: %v\n%s", err, again)
+	}
+	if now, err := os.Stat(".quire/bundle"); err != nil || !os.SameFile(now, shipped) {
+		t.Errorf("a local bake replaced the bundle a build ships: %v", err)
+	}
+	if _, err := Bundle(model.BakeSpec{Local: true}); err != nil {
+		t.Errorf("the local bundle does not open: %v", err)
+	}
 }
 
 func TestSheetsSetTypeOnlyThroughRoles(t *testing.T) {

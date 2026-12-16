@@ -120,15 +120,17 @@ func run(sites ...Site) {
 			opts = append(opts, site.WithFeatures(reload.New()))
 		}
 		d := site.Describe(st.Identity, st.Feature, opts...)
-		if baking || (shipped == nil && canBake) {
-			if err := Bake(d, st.spec()); err != nil {
+		spec := st.spec()
+		spec.Local = !baking && shipped == nil && canBake
+		if baking || spec.Local {
+			if err := Bake(d, spec); err != nil {
 				log.Fatal(err)
 			}
 		}
 		if baking {
 			continue
 		}
-		baked, err := Bundle(st.spec())
+		baked, err := Bundle(spec)
 		if err != nil {
 			log.Fatalf("bundle: %v; run the site's bake", err)
 		}
