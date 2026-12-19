@@ -93,14 +93,16 @@ func (s *Site) render(c templ.Component) http.HandlerFunc {
 	}
 }
 
-// AddPage adds a fixed page at the address its head data names, drawn once and kept, in the navigation and the sitemap.
+// AddPage adds a fixed page at the address its head data names, drawn once and kept, in the navigation and, if it is indexed, the sitemap.
 func (s *Site) AddPage(p model.PageSpec, body templ.Component) {
 	if body == nil {
 		s.fail("page %s: no body", p.Path)
 		return
 	}
 	s.route("GET "+pagePattern(p.Path), s.owner, s.prepare(p.Path, s.Page(p, body), http.StatusOK).ServeHTTP).asIs = true
-	s.sitemap = append(s.sitemap, Loc{Path: p.Path})
+	if p.Indexed() {
+		s.sitemap = append(s.sitemap, Loc{Path: p.Path})
+	}
 	s.addNavItem(p.Path)
 }
 
@@ -119,16 +121,21 @@ func (s *Site) AddSharedRoute(path string, h http.HandlerFunc) {
 	s.route("GET "+path, s.owner, h).Shared = true
 }
 
-func (s *Site) AddFile(urlPath string, fsys fs.FS, name string) string {
+// AddFile serves a file at f.Path as it is, so Range still works, and answers its address with a content hash.
+// A NoIndex file is kept out of search engines by its header, since a file has no head to say so.
+func (s *Site) AddFile(f model.FileSpec, fsys fs.FS, name string) string {
 	body, err := fs.ReadFile(fsys, name)
 	if err != nil {
-		s.fail("file %s: %w", urlPath, err)
+		s.fail("file %s: %w", f.Path, err)
 		return ""
 	}
-	s.route("GET "+urlPath, s.owner, func(w http.ResponseWriter, r *http.Request) {
+	s.route("GET "+f.Path, s.owner, func(w http.ResponseWriter, r *http.Request) {
+		if f.NoIndex {
+			w.Header().Set("X-Robots-Tag", "noindex")
+		}
 		http.ServeFileFS(w, r, fsys, name)
 	})
-	return s.versioned(urlPath, bundle.Hash(body))
+	return s.versioned(f.Path, bundle.Hash(body))
 }
 
 // AddRedirect sends a request for from, permanently, to to: an address that moved, of a page, a file or anything else.

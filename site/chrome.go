@@ -78,7 +78,7 @@ func (s *Site) addIcons() {
 		if strings.HasPrefix(path.Base(i.name), "apple-touch-icon") {
 			rel = "apple-touch-icon"
 		}
-		s.chrome.Icons = append(s.chrome.Icons, model.Icon{Rel: rel, Type: mime.TypeByExtension(path.Ext(i.name)), Href: s.AddFile("/"+i.name, i.fsys, i.name)})
+		s.chrome.Icons = append(s.chrome.Icons, model.Icon{Rel: rel, Type: mime.TypeByExtension(path.Ext(i.name)), Href: s.AddFile(model.FileSpec{Path: "/" + i.name}, i.fsys, i.name)})
 	}
 }
 

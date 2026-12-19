@@ -54,13 +54,13 @@ func main() {
 
 - `Collection(spec)` loads documents. A collection is its documents and nothing else. See [Content](./content.md#collections).
 - `Names(pattern)` is the documents under the content root that match a pattern, for a feature that finds out what is there.
-- `AddPage(head, body)` adds a fixed page at `head.Path`, drawn once and kept, in the navigation and the sitemap. The page at `/` is the home page.
+- `AddPage(head, body)` adds a fixed page at `head.Path`, drawn once and kept, in the navigation and, unless it is `NoIndex`, the sitemap. The page at `/` is the home page.
 - `AddCollectionPages(collection, listing, document)` gives a collection its listing and a page for each document, drawn on its first request and kept. One with nothing in it gets neither.
 - `AddDocumentPages(collection, page)` is the second half alone, for a page that sets its own head data.
 - `AddLivePage(path, page)` adds a page drawn for each request and never kept. It is handed the request and answers with the head data and the body.
 - `AddRoute(method, path, handler)` is the raw mux: nothing added, never kept.
 - `AddSharedRoute(path, handler)` is a `GET` whose answer is the same for every visitor, so it is drawn on the first request for a path and kept. See [Features](./features.md#a-route-that-is-kept).
-- `AddFile(path, fsys, name)` serves a file directly, so Range still works, and returns its URL with a content hash, which is cached for good. Link to that.
+- `AddFile(spec, fsys, name)` serves a file at `spec.Path` directly, so Range still works, and returns its URL with a content hash, which is cached for good. Link to that. A `NoIndex` file, a CV say, is sent with `X-Robots-Tag: noindex`, since a file has no head to say so.
 - `AddRedirect(from, to)` sends `from` permanently to `to`: an address that moved, of a page, a file or anything else. A document's own old addresses can be its [aliases](./content.md#aliases) instead.
 - `Markdown(name)` returns one baked markdown file as a component, and `Document[T](name)` returns its frontmatter read into `T`, and its body. See [Content](./content.md#markdown-outside-a-collection).
 - `Picture(name)` is a picture of the site's content, for a page of your own to place.
@@ -156,7 +156,7 @@ A page hands the site a `model.PageSpec`, and the site writes the head from it.
 - **Author.** `Identity.Author` becomes `<meta name="author">`.
 
 `Collection.Page()` and `model.DocumentPage(collection, document)` fill a `PageSpec` for a collection's pages, so a page of your own rarely builds one by hand.
-The sitemap lists every fixed page and every published document, with a document's `updated` or `date` as its last change.
+The sitemap lists every fixed page that is not `NoIndex` and every published document, with a document's `updated` or `date` as its last change.
 
 ## Dev mode
 

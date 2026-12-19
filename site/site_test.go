@@ -198,7 +198,7 @@ func TestArticleHead(t *testing.T) {
 	}
 }
 
-func TestSitemapLeavesOutDrafts(t *testing.T) {
+func TestSearchEnginesSkipWhatIsNotIndexed(t *testing.T) {
 	fsys := fstest.MapFS{
 		"a.md": &fstest.MapFile{Data: []byte("---\ntitle: A\ndate: 2026-01-01\n---\nx\n")},
 		"d.md": &fstest.MapFile{Data: []byte("---\ntitle: D\ndate: 2026-02-01\ndraft: true\n---\nx\n")},
@@ -213,11 +213,21 @@ func TestSitemapLeavesOutDrafts(t *testing.T) {
 			return model.DocumentPage(c, d), body("item")
 		})
 		s.AddPage(model.PageSpec{Path: "/contact"}, body("contact"))
+		s.AddPage(model.PageSpec{Path: "/basket", NoIndex: true}, body("basket"))
 		s.AddPage(model.PageSpec{Path: "/"}, body("home"))
+		files := fstest.MapFS{"cv.pdf": {Data: []byte("cv")}}
+		s.AddFile(model.FileSpec{Path: "/cv.pdf", NoIndex: true}, files, "cv.pdf")
+		s.AddFile(model.FileSpec{Path: "/logo.pdf"}, files, "cv.pdf")
 		return nil
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+	if got := get(v, "/cv.pdf").Header().Get("X-Robots-Tag"); got != "noindex" {
+		t.Errorf("a NoIndex file says X-Robots-Tag %q", got)
+	}
+	if got := get(v, "/logo.pdf").Header().Get("X-Robots-Tag"); got != "" {
+		t.Errorf("an indexed file says X-Robots-Tag %q", got)
 	}
 
 	var locs []string

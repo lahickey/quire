@@ -108,6 +108,11 @@ type PageSpec struct {
 	Article     *ArticleSEO
 }
 
+type FileSpec struct {
+	Path    string
+	NoIndex bool
+}
+
 func hostOf(base string) string {
 	u, err := url.Parse(base)
 	if err != nil || u.Host == "" {
@@ -153,8 +158,13 @@ func (c Chrome) Sections() []NavItem {
 
 func (s Identity) AbsURL(path string) string { return absURL(s.BaseURL, path) }
 
+// Indexed says a page is for search engines: in the sitemap, with a canonical address.
+func (p PageSpec) Indexed() bool {
+	return p.Path != "" && !p.NoIndex && (p.Article == nil || !p.Article.Draft)
+}
+
 func (p PageSpec) Canonical(c Chrome) string {
-	if p.Path == "" || p.NoIndex || (p.Article != nil && p.Article.Draft) {
+	if !p.Indexed() {
 		return ""
 	}
 	return c.AbsURL(p.Path)
