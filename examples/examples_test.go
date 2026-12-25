@@ -290,6 +290,11 @@ func TestExamples(t *testing.T) {
 			}
 			t.Run("placed", func(t *testing.T) { serve(t, bin, dir, "/nested", cs) })
 			t.Run("ships", func(t *testing.T) {
+				bake := exec.Command(bin, "bake")
+				bake.Dir = dir
+				if out, err := bake.CombinedOutput(); err != nil {
+					t.Fatalf("bake: %v\n%s", err, out)
+				}
 				serve(t, build(t, dir, "-tags", "quire_nobake", "-overlay", ".quire/ship.json"), t.TempDir(), "", cs)
 			})
 		})
