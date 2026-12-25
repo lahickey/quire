@@ -50,7 +50,7 @@ func drain(next lexis.Lexer) []lexis.Token {
 // file's name and by the language's. Whatever the language, and wherever
 // the text is cut off, the tokens are the text.
 func TestTokensAreTheText(t *testing.T) {
-	if len(corpus) != 34 {
+	if len(corpus) != 35 {
 		t.Errorf("the corpus has %d languages", len(corpus))
 	}
 	for name, f := range corpus {
@@ -89,6 +89,8 @@ func TestKinds(t *testing.T) {
 		{"cpp", "template", lexis.Keyword}, {"cpp", `R"(hand "left")"`, lexis.String}, {"cpp", "1'000'000ULL", lexis.Number}, {"cpp", "// namespace scene", lexis.Comment},
 		{"objc", "@interface", lexis.Keyword}, {"objc", "#import", lexis.Preproc}, {"objc", "instancetype", lexis.Type}, {"objc", "nil", lexis.Keyword}, {"objc", `@"InventoryDidChange"`, lexis.String}, {"objc", "@0.75", lexis.Number}, {"objc", "@selector", lexis.Keyword}, {"objc", "didChangeItem", lexis.Function}, {"objc", "level", lexis.Function}, {"objc", "copy", lexis.Keyword}, {"objc", "weak", lexis.Keyword},
 		{"objcpp", "@implementation", lexis.Keyword}, {"objcpp", "template", lexis.Keyword}, {"objcpp", "BOOL", lexis.Type},
+		{"slang", "interface", lexis.Keyword}, {"slang", "get", lexis.Keyword}, {"slang", "float4x4", lexis.Type}, {"slang", "RWStructuredBuffer", lexis.Type}, {"slang", `[shader("vertex")]`, lexis.Type}, {"slang", "[[vk::binding(0, 0)]]", lexis.Type},
+		{"slang", "SV_Position", lexis.Builtin}, {"slang", "discard", lexis.Keyword}, {"slang", "simulate", lexis.Function}, {"slang", "[", lexis.Punct}, {"slang", "#define", lexis.Preproc}, {"slang", "1e-3f", lexis.Number},
 		{"markdown", "# Running the ledger service", lexis.Heading}, {"markdown", "## Install", lexis.Subheading}, {"markdown", "`amd64`", lexis.String},
 		{"markdown", "**what to type**", lexis.Strong}, {"markdown", "*why*", lexis.Emph}, {"markdown", "_Backups._", lexis.Emph}, {"markdown", "[design notes]", lexis.Tag}, {"markdown", "if", lexis.Keyword},
 		{"markdown", "title", lexis.Tag},

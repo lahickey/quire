@@ -1073,6 +1073,47 @@ $font-stack: "Literata", Georgia, serif;
 
 </div>
 
+## slang
+
+[`particles.slang`](https://github.com/lahickey/quire/blob/master/libs/lexis/_corpus/slang/particles.slang), from the top.
+
+<div data-nosearch>
+
+`````slang
+// particles.slang - a compute pass that moves particles, and the pass that draws them.
+import slang;
+
+#define GROUP_SIZE 64
+#define TAU 6.28318530718
+
+static const float kDrag = 0.98;
+static const uint kDead = 0xFFFFFFFFu;
+
+struct Particle
+{
+    float3 position;
+    float3 velocity;
+    float life;
+    uint colour;
+};
+
+/* A force is anything that can say how it pushes on a point. */
+interface IForce
+{
+    associatedtype State : IDefaultInitializable;
+
+    float3 at(float3 position, inout State state);
+}
+
+struct Gravity : IForce
+{
+    struct State : IDefaultInitializable { __init() {} }
+
+    float3 g;
+`````
+
+</div>
+
 ## sql
 
 [`shop.sql`](https://github.com/lahickey/quire/blob/master/libs/lexis/_corpus/sql/shop.sql), from the top.

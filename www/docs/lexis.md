@@ -78,7 +78,7 @@ The caller wraps it in `pre` and `code`, and brings the styles; Quire's are in [
 | Language | How |
 |-|-|
 | Go | Go's own scanner |
-| C, C++, Objective-C, Objective-C++ | One lexer, a word table each |
+| C, C++, Objective-C, Objective-C++, Slang | One lexer, a word table each |
 | fish | Its own lexer |
 | justfile | Its own lexer, a recipe's body going to bash's |
 | templ | Its own lexer, handing Go, scripts and styles to theirs |

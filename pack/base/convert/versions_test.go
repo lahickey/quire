@@ -26,7 +26,7 @@ type version struct {
 var (
 	versions = map[string]version{
 		"card":     {2, "", "5e96e253da695ee6", "4c27a75b23bd651d"},
-		"markdown": {10, "", "86510c77de11087d", "8ac35321d2d84209"},
+		"markdown": {11, "", "86510c77de11087d", "8ac35321d2d84209"},
 		"mermaid":  {2, "", "05cfe94be601b21b", "b0e9943ea6cd5d9a"},
 		"picture":  {1, "webp|78|false|gen2brain/webp@v0.6.4 m=4", "f84b0dd5ed8fde3b", "42d2463c6d779779"},
 	}

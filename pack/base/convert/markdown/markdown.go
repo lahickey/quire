@@ -29,7 +29,7 @@ import (
 )
 
 const (
-	Version   = 10
+	Version   = 11
 	headerSep = "---"
 )
 

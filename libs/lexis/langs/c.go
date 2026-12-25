@@ -1,6 +1,7 @@
 package langs
 
 import (
+	"fmt"
 	"regexp"
 	"strings"
 
@@ -14,10 +15,24 @@ const (
 	objcAttrList = "assign atomic class copy getter nonatomic nonnull null_resettable nullable readonly readwrite retain setter strong unsafe_unretained weak"
 	objcTypes    = " id instancetype BOOL SEL IMP Class NSInteger NSUInteger CGFloat"
 	cTypes       = "bool char char8_t char16_t char32_t double float int long short signed unsigned void wchar_t size_t ssize_t ptrdiff_t intptr_t uintptr_t intmax_t uintmax_t int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t FILE va_list _Bool _Complex"
+
+	slangKeywords = `alignof as associatedtype break bwd_diff case catch cbuffer centroid class coherent column_major const constexpr continue countof default defer discard do dyn dynamic_uniform each else enum expand export extension extern false for func functype fwd_diff get globallycoherent groupshared if implementing implicit import in inline inout interface internal is let lineadj module namespace new no_diff nointerpolation noperspective nullptr operator out override packoffset precise private property protected public readonly ref register require restrict return row_major set sizeof some spirv_asm static struct switch tbuffer this This throw throws triangleadj true try typealias typedef typename uniform using var volatile where while writeonly
+		__builtin __bwd_diff __constref __dispatch_kernel __exported __extension __extern_cpp __fwd_diff __generic __getAddress __global __implicit_conversion __import __include __init __intrinsic_asm __intrinsic_op __intrinsic_type __magic_type __postfix __prefix __ref __require_capability __requireCapability __return_val __specialized_for_target __stage_switch __subscript __target_intrinsic __target_switch`
+	slangScalars = "bool int uint half float double int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t float16_t float32_t float64_t"
+	slangTypes   = `void vector matrix string String NativeString size_t usize_t ssize_t intptr_t uintptr_t int8_t4_packed uint8_t4_packed BFloat16 FloatE4M3 FloatE5M2
+		Array Atomic Conditional CoopMat CoopVec DescriptorHandle DifferentialPair DifferentialPtrPair ImmutablePtr Optional Ptr Result Tuple
+		Buffer RWBuffer RasterizerOrderedBuffer ByteAddressBuffer RWByteAddressBuffer RasterizerOrderedByteAddressBuffer StructuredBuffer RWStructuredBuffer RasterizerOrderedStructuredBuffer AppendStructuredBuffer ConsumeStructuredBuffer ConstantBuffer TextureBuffer ParameterBlock
+		Texture1D Texture1DArray Texture2D Texture2DArray Texture2DMS Texture2DMSArray Texture3D TextureCube TextureCubeArray
+		RWTexture1D RWTexture1DArray RWTexture2D RWTexture2DArray RWTexture2DMS RWTexture2DMSArray RWTexture3D RasterizerOrderedTexture1D RasterizerOrderedTexture1DArray RasterizerOrderedTexture2D RasterizerOrderedTexture2DArray RasterizerOrderedTexture3D FeedbackTexture2D FeedbackTexture2DArray
+		Sampler1D Sampler1DArray Sampler2D Sampler2DArray Sampler2DMS Sampler3D SamplerCube SamplerCubeArray SamplerState SamplerComparisonState SubpassInput SubpassInputMS
+		InputPatch OutputPatch PointStream LineStream TriangleStream OutputIndices OutputPrimitives OutputVertices HitObject RayDesc RayQuery RaytracingAccelerationStructure BuiltInTriangleIntersectionAttributes`
 )
 
 // cEscape is an escape in a string, from its backslash.
 var cEscape = regexp.MustCompile(`^(?s)\\(?:x[0-9a-fA-F]+|[0-7]{1,3}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}|.)`)
+
+// slangAttr is an attribute, as [shader("vertex")] is.
+var slangAttr = regexp.MustCompile(`^\[[A-Za-z_][^\]\n]*\]`)
 
 var (
 	cWords      = words(map[lexis.Kind]string{lexis.Keyword: cKeywords, lexis.Type: cTypes})
@@ -25,7 +40,24 @@ var (
 	objcAttrs   = words(map[lexis.Kind]string{lexis.Keyword: objcAttrList})
 	objcWords   = words(map[lexis.Kind]string{lexis.Keyword: cKeywords + objcKeywords, lexis.Type: cTypes + objcTypes})
 	objcppWords = words(map[lexis.Kind]string{lexis.Keyword: cKeywords + cppKeywords + objcKeywords, lexis.Type: cTypes + objcTypes})
+	slangWords  = words(map[lexis.Kind]string{lexis.Keyword: slangKeywords, lexis.Type: slangTypes + slangShapes()})
 )
+
+// slangShapes is every scalar, and its vectors and matrices: float, float3
+// and float4x4.
+func slangShapes() string {
+	var b strings.Builder
+	for scalar := range strings.FieldsSeq(slangScalars) {
+		fmt.Fprintf(&b, " %s", scalar)
+		for _, row := range "1234" {
+			fmt.Fprintf(&b, " %s%c", scalar, row)
+			for _, col := range "1234" {
+				fmt.Fprintf(&b, " %s%cx%c", scalar, row, col)
+			}
+		}
+	}
+	return b.String()
+}
 
 // cLexer is the lexer for C and the languages shaped like it, which differ
 // in their words. A name is a function when a bracket follows it, and a
@@ -51,6 +83,9 @@ type cLexer struct {
 	// brackets that follow it, where its attributes are keywords.
 	objc, method, named bool
 	depth, attrs        int
+	// slang says the language has Slang's attributes and semantics, and
+	// that a name after a dot is a member whatever it is, as sample is.
+	slang bool
 }
 
 // brackets follows the brackets in a symbol's text for what Objective-C
@@ -143,6 +178,8 @@ func (l *cLexer) next() (lexis.Token, bool) {
 		kind, end, escapes = lexis.String, quoted(t, end), true
 	case c == '[' && at(end) == '[' && strings.Contains(t[from:lineEnd(t, from)], "]]"):
 		kind, end = lexis.Type, from+strings.Index(t[from:], "]]")+2
+	case l.slang && c == '[' && (from == 0 || !isName(t[from-1]) && t[from-1] != ')' && t[from-1] != ']') && slangAttr.MatchString(t[from:]):
+		kind, end = lexis.Type, from+len(slangAttr.FindString(t[from:]))
 	case isDigit(c) || (c == '.' || c == '@') && isDigit(at(end)):
 		kind = lexis.Number
 		hex := at(end) == 'x' || at(end) == 'X'
@@ -167,6 +204,7 @@ func (l *cLexer) next() (lexis.Token, bool) {
 		for ; isName(at(end)); end++ {
 		}
 		word := t[from:end]
+		member := l.slang && from > 0 && t[from-1] == '.'
 		after := end
 		for ; at(after) == ' ' || at(after) == '\t'; after++ {
 		}
@@ -178,7 +216,9 @@ func (l *cLexer) next() (lexis.Token, bool) {
 			} else {
 				end, escapes = quoted(t, end), q == '"'
 			}
-		case l.words[word] != lexis.Text:
+		case l.slang && strings.HasPrefix(word, "SV_"):
+			kind = lexis.Builtin
+		case !member && l.words[word] != lexis.Text:
 			kind = l.words[word]
 		case l.attrs == 2 && objcAttrs[word] != lexis.Text:
 			kind = objcAttrs[word]
@@ -245,5 +285,11 @@ func objcLanguage(*lexis.Languages) lexis.Language {
 func objcppLanguage(*lexis.Languages) lexis.Language {
 	return lexis.Language{Names: []string{"objcpp", "objc++", "objective-c++"}, Files: []string{"*.mm"}, Lexer: func(text string) lexis.Lexer {
 		return (&cLexer{text: text, words: objcppWords, fresh: true, objc: true}).next
+	}}
+}
+
+func slangLanguage(*lexis.Languages) lexis.Language {
+	return lexis.Language{Names: []string{"slang"}, Files: []string{"*.slang", "*.slangh"}, Lexer: func(text string) lexis.Lexer {
+		return (&cLexer{text: text, words: slangWords, fresh: true, slang: true}).next
 	}}
 }
